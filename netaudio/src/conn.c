@@ -71,7 +71,8 @@ static int entropy(uint8_t *dst, int n) { arc4random_buf(dst, (size_t)n); return
 /* THE SOC'S GENERATOR (BCM2835/7 "RNG"; the registers as Linux's bcm2835-rng driver uses
  * them): started once with its warm-up count, then a word whenever the status says one is
  * ready. The system timer's low bits go in with each word. */
-#define RNG_BASE    0x3F104000u
+#include "uvm2_pitrex.h"
+#define RNG_BASE    (UVM2_PITREX_PERI_BASE + 0x104000u)     /* (the first Zero's peripherals are elsewhere) */
 #define RNG_CTRL    (*(volatile uint32_t *)(RNG_BASE + 0x00))
 #define RNG_STATUS  (*(volatile uint32_t *)(RNG_BASE + 0x04))
 #define RNG_DATA    (*(volatile uint32_t *)(RNG_BASE + 0x08))

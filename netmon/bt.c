@@ -745,6 +745,7 @@ static int s_credits_max = 1;
 static uint32_t s_credit_at;            /* when the chip last said so */
 static volatile int s_credits = 1;      /* ACL packets the chip has room for (it says when each has gone) */
 static uint32_t s_acl_sent;
+static void audio_heard(struct chan *c, const uint8_t *d, int n);
 static uint8_t s_rx[1024];              /* the last packet on a channel of ours (AVDTP's answer) */
 static volatile int s_rx_n;
 
@@ -1001,6 +1002,12 @@ static void sdp_request(int li, struct chan *c, const uint8_t *d, int n)
     acl_send(li, c->remote, m, k);
 }
 
+/* A packet of the audio profile's signalling that no one is waiting for (avdtp() below waits for
+ * the answers to its own commands): a command of the device's, or the answer to our restart,
+ * which goes out under a label avdtp() does not use. */
+enum { AVDTP_OUR_RESTART = 0xF0 };
+static int avdtp_unasked(const uint8_t *d) { return (d[0] & 3) == 0 || (d[0] & 0xF0) == AVDTP_OUR_RESTART; }
+
 static void on_acl(unsigned handle_flags, const uint8_t *d, int n)
 {
     static uint8_t wholes[LINKS][2048];
@@ -1029,6 +1036,8 @@ static void on_acl(unsigned handle_flags, const uint8_t *d, int n)
     else if (s_chans[li][cid - CID_FIRST].psm == PSM_SDP) sdp_request(li, &s_chans[li][cid - CID_FIRST], whole + 4, len);
     else if (li == LINK_PAD) {
         if (s_chans[li][cid - CID_FIRST].psm == PSM_HID_INTERRUPT) pad_report(whole + 4, len);
+    } else if (s_chans[li][cid - CID_FIRST].psm == PSM_AVDTP && len >= 2 && avdtp_unasked(whole + 4)) {
+        audio_heard(&s_chans[li][cid - CID_FIRST], whole + 4, len);
     } else if (len <= (int)sizeof s_rx) {
         memcpy(s_rx, whole + 4, (size_t)len);
         s_rx_n = len;
@@ -1058,7 +1067,7 @@ static struct chan *l2cap_open_on(int li, unsigned psm)
 
 /* ── AVDTP, the audio profile's signalling: a command on its channel, and the answer. The
  * count of the answer's bytes after its two of header, or -1 (no answer, or a refusal). ── */
-enum { AVDTP_DISCOVER = 1, AVDTP_GET_CAPABILITIES = 2, AVDTP_SET_CONFIGURATION = 3, AVDTP_OPEN = 6, AVDTP_START = 7, AVDTP_ACCEPT = 2,
+enum { AVDTP_DISCOVER = 1, AVDTP_GET_CAPABILITIES = 2, AVDTP_SET_CONFIGURATION = 3, AVDTP_OPEN = 6, AVDTP_START = 7, AVDTP_SUSPEND = 9, AVDTP_ACCEPT = 2,
        CAP_MEDIA_TRANSPORT = 1, CAP_MEDIA_CODEC = 7, CAP_CONTENT_PROTECTION = 4, CP_SCMS_T = 2,
        SBC_CAP_44100 = 0x20, SBC_CAP_STEREO = 0x02, SBC_CAP_16_BLOCKS = 0x10, SBC_CAP_8_SUBBANDS = 0x04, SBC_CAP_LOUDNESS = 0x01,
        OUR_SEID = 1,
@@ -1078,7 +1087,8 @@ static int avdtp(struct chan *c, int signal, const uint8_t *params, int n, uint8
 {
     static unsigned label;
     uint8_t m[32];
-    m[0] = (uint8_t)(++label << 4); m[1] = (uint8_t)signal;
+    if (++label % 16u == AVDTP_OUR_RESTART >> 4) label++;
+    m[0] = (uint8_t)(label << 4); m[1] = (uint8_t)signal;
     if (n) memcpy(m + 2, params, (size_t)n);
     s_rx_n = 0;
     l2cap_send(c->remote, m, 2 + n);
@@ -1098,6 +1108,7 @@ static int avdtp(struct chan *c, int signal, const uint8_t *params, int n, uint8
  * heard. When there is nothing to play, silence is sent (audio_service says why). ── */
 static struct { int on, playing; struct chan *media; struct sbc sbc; unsigned seq; uint32_t stamp, packets, skipped, underruns, tone_left, tone_at; uint32_t due_us;
                 uint32_t waited; int protect, silent, frames;          /* (frames: how many go in a packet) */
+                int suspended; unsigned signal_to; uint8_t seid; uint32_t restart_us;       /* (audio_heard) */
                 uint32_t frac; } s_audio;      /* (frac: where between two of the game's samples the next of ours falls, Q16) */
 /* THE PACKETS MADE AND NOT YET TAKEN BY THE CHIP. The sound is taken from the game's ring and
  * encoded on time whatever the radio does; the chip is given them as it has room. It used to wait
@@ -1131,6 +1142,37 @@ static void tone(int16_t *out, int n)
     }
 }
 
+/* THE DEVICE STOPS THE STREAM AND STARTS IT AGAIN: a speaker may suspend it (a silence is a
+ * reason to), and then plays nothing it is sent until it is started again. Its word was read as
+ * nothing and the sound went on being sent to a speaker that was not listening. Now it is
+ * answered, nothing is sent meanwhile, and when there is sound to play we start the stream
+ * (restart, from audio_service). */
+static void audio_heard(struct chan *c, const uint8_t *d, int n)
+{
+    const int signal = d[1] & 0x3F;
+    if ((d[0] & 3) != 0) {                              /* the answer to our restart */
+        say("bt: avdtp: our restart answered %s", hexs(d, n < 24 ? n : 24));
+        if (signal == AVDTP_START && (d[0] & 3) == AVDTP_ACCEPT) { s_audio.suspended = 0; s_audio.due_us = uvm2_now_us(); }
+        return;
+    }
+    say("bt: avdtp: the device says %s", hexs(d, n < 24 ? n : 24));
+    if (!s_audio.on || (signal != AVDTP_SUSPEND && signal != AVDTP_START)) return;
+    const uint8_t yes[2] = { (uint8_t)((d[0] & 0xF0) | AVDTP_ACCEPT), (uint8_t)signal };
+    l2cap_send(c->remote, yes, 2);
+    s_audio.suspended = signal == AVDTP_SUSPEND;
+    s_audio.due_us = uvm2_now_us();
+    s_audio.restart_us = 0;
+}
+static void restart(void)
+{
+    enum { AGAIN_US = 1000000 };
+    const uint32_t now = uvm2_now_us();
+    if (s_audio.restart_us && (uint32_t)(now - s_audio.restart_us) < AGAIN_US) return;
+    const uint8_t m[3] = { AVDTP_OUR_RESTART, AVDTP_START, s_audio.seid };
+    l2cap_send(s_audio.signal_to, m, 3);
+    s_audio.restart_us = now | 1u;
+}
+
 static void audio_service(void)
 {
 #ifdef NETMON_LOCAL
@@ -1149,6 +1191,10 @@ static void audio_service(void)
     struct uvm2_pitrex_sound *p = UVM2_PITREX_SOUND;
     if (!s_audio.on || s_link.state != LINK_UP) return;
     p->beat++;
+    if (s_audio.suspended) {
+        if (p->w != p->r || s_audio.tone_left) restart();
+        return;
+    }
     {   /* A SECOND WITH A LOSS, SAID: when the queue filled (the chip took nothing for ~460 ms) or
          * the game had nothing ready, the line says when, how deep the queue went and what the
          * chip had room for; quiet seconds say nothing */
@@ -1605,6 +1651,8 @@ static int audio_setup(const struct netmon_bt_choice *a, int it_called)
         s_aq.head = s_aq.tail = s_aq.peak = 0;      /* (nothing of a past connection is sent) */
         sbc_init(&s_audio.sbc, SBC_44100, SOUND_CHANNELS, BITPOOL);
         s_audio.media = m;
+        s_audio.signal_to = c->remote;
+        s_audio.seid = id;
         s_audio.frames = ((int)m->out_mtu - SOUND_HEADER) / sbc_frame_bytes(&s_audio.sbc);
         if (s_audio.frames > FRAMES_PER_PACKET) s_audio.frames = FRAMES_PER_PACKET;
         if (s_audio.frames < 1) s_audio.frames = 1;
