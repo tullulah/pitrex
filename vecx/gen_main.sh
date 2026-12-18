@@ -18,9 +18,15 @@ in=$1; out=$2
 # frame, every one on the end of a neighbouring line). VECX_LINE (vecx_seams.h) leaves out a
 # line of no length that touches the line before or after it; a dot on its own is drawn.
 [ "$(grep -c -F '      v_directDraw32(x0,y0,x1,y1, c );' "$in")" = 1 ] || exit 1
+# THE FOUR BUTTONS (emuloop): the way back to the menu first called vecx_save, whatever
+# HANDLE_STATES says (the exact emulator asks it). That routine waits for the buttons to be let
+# go in a loop that reads them and draws nothing, and with one core nobody refreshes them there:
+# the first Zero stayed black for good (2026-12-18). Now it asks, as the other one does.
+[ "$(grep -c '^            vecx_save(stateName);$' "$in")" = 1 ] || exit 1
 sed -e 's|ini_parse("vectrex.ini"|ini_parse(VECX_INI|' \
     -e 's|      v_directDraw32(x0,y0,x1,y1, c );|      VECX_LINE(v, x0,y0,x1,y1, c);|' \
     -e 's|vecx_input(VECTREX_PAD1_X, currentJoy1X<-80?0x00:currentJoy1X>80?0xff:0x80);|VECX_STICKS();|' \
+    -e 's|^            vecx_save(stateName);$|            if (doStates == 1) vecx_save(stateName);|' \
     -e '/vecx_input(VECTREX_PAD1_Y, currentJoy1Y<-80?0x00:currentJoy1Y>80?0xff:0x80);/d' "$in" > "$out.new" || exit 1
 [ "$(grep -c -F 'VECX_STICKS();' "$out.new")" = 1 ] || exit 1
 [ "$(grep -c -F 'VECX_LINE(v,' "$out.new")" = 1 ] || exit 1

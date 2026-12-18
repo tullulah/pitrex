@@ -542,7 +542,17 @@ void v_readJoystick1Digital()
     currentJoy1Y = pushed(currentJoy1Y);
 }
 #endif
-uint8_t v_directReadButtons() { return v_readButtons(); }      /* core 1 keeps the cache fresh */
+/* Core 1 keeps the cache fresh. WITH ONE CORE (the first Zero) it is refreshed only when a frame
+ * is drawn, and the programs that wait on this in a loop of its own never got out of it. */
+uint8_t v_directReadButtons()
+{
+#ifndef UVM2_DUAL_CORE
+    extern volatile uint8_t uvm2_cached_buttons;
+    extern uint8_t uvm2_read_buttons(void);
+    uvm2_cached_buttons = uvm2_read_buttons();
+#endif
+    return v_readButtons();
+}
 
 /* The console's sound chip, read: what a program reads there is register 14, the buttons,
  * one bit each and low when pressed. */
