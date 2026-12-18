@@ -12,6 +12,7 @@ keeps its own.
 | **Plan 9's bcm4330 WiFi driver**, by way of Circle | `wifi/plan9/` (`ether4330.c`, `etherevent.h`; `p9emmc.c` follows its `emmc.c`) | GPL v2 (`wifi/plan9/Plan9License`). The monitor links it: the monitor as a whole is GPL v2. |
 | **BearSSL**, © Thomas Pornin | `netaudio/bearssl/` | MIT (`LICENSE.txt` there) |
 | **minimp3** | `netaudio/src/minimp3.h` | CC0 (`minimp3_LICENSE.txt`) |
+| **The voice saying "PiTrex"** | `card/pitrexSample.raw` | from Malban's PiTrex card, believed to be his own voice; no licence stated |
 | **Original Vectrex cartridges and console ROM** | `cartridges/` | their owners'; here with the authorisation of the owner of the Vectrex brand, and not under this repository's licence |
 | **Root certificates** | `netaudio/src/trust_anchors.c` | public keys taken from Mozilla's list (`make_trust_anchors.sh`) |
 
