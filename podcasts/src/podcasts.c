@@ -11,7 +11,7 @@
  * was built with (podcasts.cfg, next to the Makefile). One a line, "name|feed address". The
  * episodes must be MP3 (most are; AAC ones are said to be so).
  *
- * THE PLACES: .conf/podcasts.pos on the card, a line per episode begun (its place, and whether
+ * THE PLACES: config/podcasts.pos on the card, a line per episode begun (its place, and whether
  * it was heard to the end), written when an episode is paused, left or ends, and every few
  * minutes while one plays.
  *
@@ -93,7 +93,7 @@ static const char *read_list(void)
 }
 
 /* ── the places kept ── */
-#define PLACES_FILE ".conf/podcasts.pos"
+#define PLACES_FILE "config/podcasts.pos"
 struct place { uint32_t id, byte, ms, audio_from, heard; };
 static struct place s_place[MAX_PLACES];
 static int s_places;

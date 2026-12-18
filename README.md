@@ -45,6 +45,9 @@ on GitHub.
   for the card's top. Settings > Sound chooses between them, or none, and switches off the voice at
   power-on (`card/pitrexSample.raw`: 8-bit, 15 kHz). They play on the console's speaker, the music on a
   Bluetooth one while it is connected.
+- **Where things are on the card:** every setting in `config/` (the calibration, each game's, the WiFi, the
+  Bluetooth); what the games read and save in `gamedata/`, hidden, a folder per game; ROMs in `roms/`. An
+  older card's `.conf/` is moved into `config/` when the menu starts.
 - **Files of yours on every card you build:** in `card-extra/`, laid out as on the card.
 
 ## Send a program without moving the card

@@ -15,9 +15,13 @@ CFLAGS  := -fuse-ld=bfd -Ofast -I$(PITREX_BM)/pitrex -I$(PITREX_BM)/pitrex/vectr
            -mtune=cortex-a53 -ffreestanding -nostartfiles -DPITREX_DEBUG -DRASPPI=3 -DUSE_PL011_UART=1
 LIBS    := -lvectrexInterface -luspi -lm -lc $(LIB_DIR)/linkerHeapDefBoot.ld -lbaremetal
 
-build/visettings.img: settings.c
+# where his library's settings file is on this card (config/): ../malban_vecx/paths.c
+PATHS   := ../malban_vecx/paths.c
+
+build/visettings.img: settings.c $(PATHS)
 	@mkdir -p build
 	$(CC) $(CFLAGS) -o build/settings.o -c settings.c
-	$(CC) $(CFLAGS) -o build/visettings.elf build/settings.o $(LIBS)
+	$(CC) $(CFLAGS) -DPATHS_HOME='"visettings"' -o build/paths.o -c $(PATHS)
+	$(CC) $(CFLAGS) -Wl,--wrap=__fopen -Wl,--wrap=__chdir -o build/visettings.elf build/settings.o build/paths.o $(LIBS)
 	$(OBJCOPY) build/visettings.elf -O binary $@
 	@echo "$@ ($$(wc -c < $@ | tr -d ' ') bytes)"

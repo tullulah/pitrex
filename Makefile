@@ -34,9 +34,9 @@ card: bootstrap menu monitor programs emulators settings firmware
 	cp vmmenu/$(ZERO2)/loader.pit netmon/build/netmon.bin $(CARD)/piZero2/
 	cp $(foreach p,$(PROGRAMS),$(p)/$(ZERO1)/$(call image,$(p)).img) $(CARD)/piZero1/
 	cp $(foreach p,$(PROGRAMS),$(p)/$(ZERO2)/$(call image,$(p)).img) $(CARD)/games/
-	# the cartridges: our emulator starts in roms/ and finds them in roms/vectrex/, Malban's in vectrex/
-	for d in roms/vectrex vectrex; do mkdir -p $(CARD)/$$d && cp -R cartridges/*.BIN cartridges/bios $(CARD)/$$d/ || exit 1; done
-	mkdir -p $(CARD)/gamedata/vecx && cp card/vectrex.ini $(CARD)/gamedata/vecx/
+	# the cartridges, for our emulator and for Malban's (malban_vecx/paths.c)
+	mkdir -p $(CARD)/roms/vectrex && cp -R cartridges/*.BIN cartridges/bios $(CARD)/roms/vectrex/
+	mkdir -p $(CARD)/gamedata/vecx && mv $(CARD)/vectrex.ini $(CARD)/gamedata/vecx/
 	awk -F'|' '{ print "Vectrex|" $$2 "|" $$1 "|vecx_sdk.img," $$1 } { exact = exact "Vectrex (exact)|" $$2 "|exact_" $$1 "|vectrexexact.img," $$1 "\n" } END { printf "%s", exact }' cartridges/titles.lst >> $(CARD)/vmmenu.base
 	cp build/malban_vecx/zero1/*.img $(CARD)/piZero1/
 	cp build/malban_vecx/zero2/*.img malban-settings/build/visettings.img $(CARD)/games/
@@ -57,6 +57,9 @@ baremetal: build/baremetal/.built
 build/baremetal/.built: $(BAREMETAL)/Rules.mk
 	rm -rf build/baremetal; mkdir -p build/baremetal
 	cp -R $(BAREMETAL)/pitrex $(BAREMETAL)/Rules.mk $(BAREMETAL)/vectrexBase $(BAREMETAL)/vecx.* build/baremetal/
+	# f_chmod, left out of his card library: the menu hides gamedata/ with it
+	perl -pi -e 's/^(#define\s+_USE_CHMOD\s+)0/$${1}1/' build/baremetal/pitrex/baremetal/ffconf.h
+	grep -qE '^#define[[:space:]]+_USE_CHMOD[[:space:]]+1' build/baremetal/pitrex/baremetal/ffconf.h
 	for b in $(BOARDS); do for d in baremetal vectrex; do \
 	  $(HIS) -C build/baremetal/pitrex/$$d BUILD_FOR=$$b || exit 1; done; done
 	touch $@

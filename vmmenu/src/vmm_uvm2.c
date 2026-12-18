@@ -174,7 +174,9 @@ static void net_start_held(void) { kept()->net_started = 0; }
  * Called by the SDK's start-up while this core still has the bus to itself. */
 void uvm2_pitrex_before_core1(void)
 {
+    extern void uvm2_pitrex_tidy_card(void);    /* uvm2_sd_pitrex.c: one settings folder, the games' files in theirs */
     kept_t *k = kept();
+    uvm2_pitrex_tidy_card();
     if (k->greeted) return;
     k->greeted = 1;
     vmm_greeting();
