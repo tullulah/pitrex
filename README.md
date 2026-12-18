@@ -11,8 +11,8 @@ with no operating system.
 | `wifi/` | the radio's driver and the tools that send programs to the console over WiFi |
 | `radio/`, `podcasts/`, `netaudio/` | internet radio and podcasts, with TLS |
 | `calibra/`, `malban-settings/` | the two calibration screens: the SDK's and the original library's |
-| `vecx/` | the Vectrex emulator drawn with the uvmc2-sdk: what the menu plays cartridges with |
-| `malban_vecx/` | Malban's exact Vectrex emulators with the reset button, the WiFi and Bluetooth |
+| `vecx/` | a Vectrex emulator drawn with the uvmc2-sdk, not on the card: the exact one took its place |
+| `malban_vecx/` | Malban's exact Vectrex emulators, what the menu plays cartridges with: the reset button, the WiFi and Bluetooth put in |
 | `cartridges/` | the original Vectrex cartridges, with permission ([README](cartridges/README.md)) |
 | `vi_on_sdk/` | the original library's drawing calls, answered by the uvmc2-sdk |
 | `card/`, `firmware.lst` | the card's own files, and where the Pi's firmware is downloaded from |
@@ -37,9 +37,9 @@ on GitHub.
 
 - **WiFi:** save `config/wifi.cfg.example` as `config/wifi.cfg` on the card, with your network.
 - **Games:** put their `.uvp` packages at the card's top; the menu installs them when it starts.
-- **Vectrex cartridges:** the 31 original ones are on the card, in the menu under Vectrex, and under
-  Vectrex (exact) with Malban's emulator. For another, put it in `roms/vectrex/` and give it a line in
-  `vmmenu.base`: `Vectrex|Title|key|vecx_sdk.img,FILE.BIN`. There are no arcade ROMs here.
+- **Vectrex cartridges:** the 31 original ones are on the card, in the menu under Vectrex, played by
+  Malban's exact emulator. For another, put it in `roms/vectrex/` and give it a line in `vmmenu.base`:
+  `Vectrex|Title|key|vectrexexact.img,FILE.BIN`. There are no arcade ROMs here.
 - **Menu music and voice:** the music is ours (`music/menu_tune.py` is its score), for the console's own
   sound chip. A recording can play instead: `music/recording.py` makes a `menu.pcm` from any audio file,
   for the card's top. Settings > Sound chooses between them, or none, and switches off the voice at

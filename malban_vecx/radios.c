@@ -9,8 +9,8 @@
  * program draws with the console's own timing, so it is called only where that program waits
  * for its frame's timer (T2) and no ramp is running: the beam is off and nobody is counting.
  * With time left in T2 for a turn like the longest of late (they take from a half to three
- * milliseconds, as the speaker and the WiFi ask), or, in a game that leaves none, once every LATE_US anyway: a
- * frame a little longer, not the sound cut.
+ * milliseconds, as the speaker and the WiFi ask), or, in a game that leaves none, once every
+ * LATE_US anyway: a frame a little longer, not the sound cut.
  *
  * THE SOUND. The program's writes to the PSG are kept; with a speaker connected they are
  * played into the monitor's ring (../../netmon/psg_bt.c), and the console's own three volumes
@@ -71,23 +71,33 @@ uint8_t radios_strobe(uint16_t address, uint8_t data, int reg)
 
 /* ── the monitor's turn ── */
 uint32_t radios_turns, radios_late, radios_turn_max_us;
+static uint32_t s_turn_at;
 void radios_idle(int waiting)
 {
     enum { EVERY_US = 4000, LATE_US = 15000, T2_HI_US = 171, FORGET = 32 };     /* T2_HI counts 256 E cycles */
-    static uint32_t at, longest;
-    const uint32_t since = uvm2_now_us() - at;
+    static uint32_t longest;
+    const uint32_t since = uvm2_now_us() - s_turn_at;
     if (since < EVERY_US) return;
     if (since < LATE_US && (!waiting || vectrexread(T2_HI) < longest / T2_HI_US + 2)) return;
     if (since >= LATE_US) radios_late++;
-    at = uvm2_now_us();
+    s_turn_at = uvm2_now_us();
     netmon_poll();
     const int bt = psg_bt_on();
     if (bt != s_muted) { if (bt) console_volumes(0); s_muted = bt; if (!bt) console_volumes(1); }
     if (bt) psg_bt_render(psg_bt_space());
     radios_turns++;
-    const uint32_t took = uvm2_now_us() - at;
+    const uint32_t took = uvm2_now_us() - s_turn_at;
     longest = took > longest ? took : longest - (longest - took) / FORGET;
     if (took > radios_turn_max_us) radios_turn_max_us = took;
+}
+
+/* A program that never asks for T2 (3D Crazy Coaster, waiting for the goggles) gives no turn at
+ * the end of a picture, and the board was out of reach until it was switched off (2026-12-18).
+ * Asked between slices of the emulation: the turn is taken anyway, whatever the beam is at. */
+void radios_overdue(void)
+{
+    enum { OVERDUE_US = 100000 };            /* two pictures of the slowest programs */
+    if (uvm2_now_us() - s_turn_at >= OVERDUE_US) radios_idle(0);
 }
 
 /* ── the controller ── */

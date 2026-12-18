@@ -15,12 +15,9 @@ CARD      := build/card
 BOARDS    := zero1 zero2
 ZERO1     := build_pitrex1
 ZERO2     := build_pitrex
-PROGRAMS  := radio podcasts calibra vecx
-# the image each one makes, where it is not the folder's name; and the ones that need the
-# monitor's client put in (the others link it themselves)
-IMAGE_vecx := vecx_sdk
-GUESTS    := calibra vecx
-image      = $(or $(IMAGE_$(1)),$(1))
+PROGRAMS  := radio podcasts calibra
+# the ones that need the monitor's client put in (the others link it themselves)
+GUESTS    := calibra
 # his rules: the compiler from the PATH, and no copying to his card or down his serial cable
 HIS       := PATH="$(PITREX_TOOLCHAIN):$$PATH" $(MAKE) MAKE_IMAGE= SERIAL_TRANSFER=
 
@@ -32,18 +29,20 @@ card: bootstrap menu monitor programs emulators settings firmware
 	sed -E 's/^(rotation[[:space:]]*=[[:space:]]*).*/\11/' vmmenu/third_party/VMMenu/vmmenu.cfg > $(CARD)/vmmenu.cfg
 	cp vmmenu/$(ZERO1)/loader.pit netmon/build_zero1/netmon.bin $(CARD)/piZero1/
 	cp vmmenu/$(ZERO2)/loader.pit netmon/build/netmon.bin $(CARD)/piZero2/
-	cp $(foreach p,$(PROGRAMS),$(p)/$(ZERO1)/$(call image,$(p)).img) $(CARD)/piZero1/
-	cp $(foreach p,$(PROGRAMS),$(p)/$(ZERO2)/$(call image,$(p)).img) $(CARD)/games/
-	# the cartridges, for our emulator and for Malban's (malban_vecx/paths.c)
+	cp $(foreach p,$(PROGRAMS),$(p)/$(ZERO1)/$(p).img) $(CARD)/piZero1/
+	cp $(foreach p,$(PROGRAMS),$(p)/$(ZERO2)/$(p).img) $(CARD)/games/
+	# the cartridges, played by Malban's exact emulator (malban_vecx/paths.c says where they go)
 	mkdir -p $(CARD)/roms/vectrex && cp -R cartridges/*.BIN cartridges/bios $(CARD)/roms/vectrex/
 	mkdir -p $(CARD)/gamedata/vecx && mv $(CARD)/vectrex.ini $(CARD)/gamedata/vecx/
-	awk -F'|' '{ print "Vectrex|" $$2 "|" $$1 "|vecx_sdk.img," $$1 } { exact = exact "Vectrex (exact)|" $$2 "|exact_" $$1 "|vectrexexact.img," $$1 "\n" } END { printf "%s", exact }' cartridges/titles.lst >> $(CARD)/vmmenu.base
+	awk -F'|' '{ print "Vectrex|" $$2 "|" $$1 "|" ($$3 ? $$3 : "vectrexexact.img") "," $$1 }' cartridges/titles.lst $(wildcard card-extra/cartridges.lst) >> $(CARD)/vmmenu.base
 	cp build/malban_vecx/zero1/*.img $(CARD)/piZero1/
 	cp build/malban_vecx/zero2/*.img malban-settings/build/visettings.img $(CARD)/games/
 	python3 music/menu_tune.py $(CARD)/menu.ym
 	cp card/pitrexSample.raw $(CARD)/
-	# your own files, if any (card-extra/, not in git): config/wifi.cfg, packages
+	# your own files, if any (card-extra/, not in git): config/wifi.cfg, packages, cartridges in
+	# roms/vectrex/ with their lines for the menu in cartridges.lst, "FILE.BIN|Title"
 	[ ! -d card-extra ] || cp -R card-extra/. $(CARD)/
+	rm -f $(CARD)/cartridges.lst
 	@echo "card: $$(du -sh $(CARD) | cut -f1) in $(CARD)"
 
 # the files themselves at the zip's top: unpacked on an empty FAT32 card, it starts

@@ -37,6 +37,7 @@ EDITS = {
     'main.c': [
         # his console reads the serial port Bluetooth is behind
         ('      if (isTerminalAccessAllowed) \n', '      if (0) \n'),
+        ('      vecx_direct(10000);\n', '      vecx_direct(10000);\n      radios_overdue();\n'),
     ],
 }
 out = {}
@@ -46,7 +47,7 @@ for name, edits in EDITS.items():
         if src.count(old) != 1:
             sys.exit('radios.py: %r is %d times in %s, not once: look at what changed there' % (old.strip(), src.count(old), name))
         src = src.replace(old, new)
-    if name == 'e6522.c':
+    if name in ('e6522.c', 'main.c'):
         at = src.index('#include')
         src = src[:at] + INCLUDE + src[at:]
     out[name] = src
