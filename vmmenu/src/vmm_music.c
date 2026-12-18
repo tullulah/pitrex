@@ -19,7 +19,11 @@
  * one. A BLUETOOTH SPEAKER, while one is connected, has the tune instead of the console's:
  * the same registers through psg_bt.c, tick by tick on the sound's own clock, and the PSG's
  * volumes at 0. Whichever takes over goes on from where the other was.
- * Ticks follow the time, not the frame count: a menu frame is not the file's 20 ms. */
+ * Ticks follow the time, not the frame count: a menu frame is not the file's 20 ms.
+ *
+ * OR A RECORDING: menu.pcm at the card's top (music/recording.py makes one), if it is there and
+ * Settings > Sound does not say otherwise. It goes to the SDK's sound output (uvm2_jack.h), which
+ * here is the console's speaker through the PSG's volume, or the Bluetooth one. */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,6 +32,8 @@
 #include "baremetal/ff.h"
 #include "vmm_music.h"
 #include "psg_bt.h"
+#include "uvm2_jack.h"
+#include "uvm2_sd.h"
 
 #define MUSIC_FILE      "/menu.ym"
 #define MUSIC_MAX_BYTES (512u * 1024u)     /* a menu tune; the loader allowed 200 KB */
@@ -52,7 +58,9 @@ static uint8_t *s_frames;                  /* PSG_REGS per frame, the periods al
 static uint32_t s_count, s_loop, s_hz;
 static uint32_t s_start_us, s_played;      /* the tick the last write was, + 1; 0: none yet */
 static uint8_t  s_last[PSG_REGS];
-static int      s_on;
+static int      s_on;                      /* the chip's tune is playing */
+static void recording_frame(void);
+static void recording_stop(void);
 
 static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
 static uint32_t be16(const uint8_t *p) { return (uint32_t)p[0] << 8 | p[1]; }
@@ -163,18 +171,20 @@ static int on_bluetooth(void)
     return 1;
 }
 
-void vmm_music_start(void)
+static int chip_start(void)
 {
-    if (s_on) return;
-    if (!s_frames && !load()) return;
+    if (s_on) return 1;
+    if (!s_frames && !load()) return 0;
     memset(s_last, 0xFF, sizeof s_last);           /* nothing written yet: every register goes */
     s_start_us = uvm2_now_us();
     s_played = 0;
     s_on = 1;
+    return 1;
 }
 
 void vmm_music_frame(void)
 {
+    recording_frame();
     if (!s_on || on_bluetooth()) return;
     const uint64_t tick = (uint64_t)(uvm2_now_us() - s_start_us) * s_hz / US_PER_SECOND;
     if (s_played && tick + 1u == s_played) return;  /* still the same frame of the tune */
@@ -193,10 +203,185 @@ void vmm_music_frame(void)
 
 void vmm_music_stop(void)
 {
+    recording_stop();
     if (!s_on) return;
     s_on = 0;
     s_bt = 0;
     silence();
+}
+
+/* ── THE RECORDING: "RJMU" | u32 samples | u32 hz | u32 loop sample | ... to 32 bytes, then 4-bit
+ * IMA ADPCM, low nibble first, from predictor 0 and step index 0: the format the SDK's jukebox
+ * plays. Here it always loops from the top, where the decoder's state is known.
+ * READ A PIECE A FRAME, while it already plays: half a megabyte read at once would hold the menu
+ * each time it starts. A frame uses about 220 bytes of it. ── */
+#define REC_FILE      "/menu.pcm"
+#define REC_HEADER    32u
+#define REC_MAX_BYTES (4u * 1024u * 1024u)     /* six minutes at 22050 */
+#define REC_PIECE     (16u * 1024u)
+#define REC_CHUNK     256                      /* samples rendered at a time */
+static uint8_t *s_rec;                         /* the data; kept once read */
+static uint32_t s_rec_bytes, s_rec_got, s_rec_samples, s_rec_hz;
+static FIL      s_rec_file;
+static int      s_rec_open, s_rec_on;
+static uint32_t s_rec_at, s_rec_frac;          /* the next sample to decode; how far between the last two, /65536 */
+static int32_t  s_pred, s_index, s_was, s_is;
+
+static const int16_t ima_step[89] = {
+    7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107,
+    118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963,
+    1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894,
+    6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767 };
+static const int8_t ima_index[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
+
+static uint32_t le32(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+
+static void rec_close(void) { if (s_rec_open) f_close(&s_rec_file); s_rec_open = 0; }
+/* the next piece of the file; a file that does not read ends the recording where it got to */
+static void rec_read(void)
+{
+    if (!s_rec_open) return;
+    const uint32_t left = s_rec_bytes - s_rec_got;
+    UINT got = 0;
+    if (left && (f_read(&s_rec_file, s_rec + s_rec_got, left < REC_PIECE ? left : REC_PIECE, &got) != FR_OK || !got)) {
+        s_rec_bytes = s_rec_got;
+        if (s_rec_samples > s_rec_got * 2u) s_rec_samples = s_rec_got * 2u;
+    }
+    s_rec_got += got;
+    if (s_rec_got >= s_rec_bytes) rec_close();
+}
+static int rec_load(void)
+{
+    uint8_t head[REC_HEADER];
+    UINT got = 0;
+    if (s_rec) return s_rec_samples != 0;
+    if (f_open(&s_rec_file, REC_FILE, FA_READ) != FR_OK) return 0;
+    s_rec_open = 1;
+    const uint32_t size = (uint32_t)f_size(&s_rec_file);
+    if (size > REC_HEADER && size <= REC_MAX_BYTES && f_read(&s_rec_file, head, REC_HEADER, &got) == FR_OK
+        && got == REC_HEADER && memcmp(head, "RJMU", 4) == 0) {
+        s_rec_bytes = size - REC_HEADER;
+        s_rec_samples = le32(head + 4);
+        s_rec_hz = le32(head + 8);
+        if (s_rec_samples > s_rec_bytes * 2u) s_rec_samples = s_rec_bytes * 2u;
+        if (s_rec_samples && s_rec_hz && s_rec_hz <= UVM2_JACK_RATE) s_rec = malloc(s_rec_bytes);
+    }
+    if (!s_rec) { rec_close(); return 0; }
+    s_rec_got = 0;
+    rec_read();
+    return s_rec_samples != 0;
+}
+static void rec_top(void) { s_rec_at = 0; s_pred = s_index = 0; }
+static int32_t rec_next(void)
+{
+    if (s_rec_at >= s_rec_samples) rec_top();
+    if (s_rec_at / 2u >= s_rec_got) return 0;          /* not read yet: silence, and it waits there */
+    const uint32_t code = s_rec[s_rec_at / 2u] >> (s_rec_at & 1u ? 4 : 0) & 15u;
+    const int32_t st = ima_step[s_index];
+    int32_t d = st >> 3;
+    if (code & 4u) d += st;
+    if (code & 2u) d += st >> 1;
+    if (code & 1u) d += st >> 2;
+    s_pred += code & 8u ? -d : d;
+    if (s_pred > 32767) s_pred = 32767;
+    if (s_pred < -32768) s_pred = -32768;
+    s_index += ima_index[code & 7u];
+    if (s_index < 0) s_index = 0;
+    if (s_index > 88) s_index = 88;
+    s_rec_at++;
+    return s_pred;
+}
+static int recording_start(void)
+{
+    if (s_rec_on) return 1;
+    if (!rec_load()) return 0;
+    silence();                                 /* the chip's voices, before its volume is the output */
+    if (!uvm2_jack_set(1)) return 0;
+    rec_top();
+    s_was = s_is = 0;
+    s_rec_frac = 0;
+    s_rec_on = 1;
+    return 1;
+}
+static void recording_stop(void)
+{
+    if (!s_rec_on) return;
+    s_rec_on = 0;
+    uvm2_jack_set(0);
+    silence();
+}
+static void recording_frame(void)
+{
+    int16_t out[REC_CHUNK];
+    rec_read();
+    if (!s_rec_on) return;
+    const uint32_t step = (uint32_t)(((uint64_t)s_rec_hz << 16) / UVM2_JACK_RATE);
+    for (int room = uvm2_jack_space(); room > 0; ) {
+        const int n = room < REC_CHUNK ? room : REC_CHUNK;
+        for (int i = 0; i < n; i++) {
+            out[i] = (int16_t)(s_was + (int32_t)(((int64_t)(s_is - s_was) * s_rec_frac) >> 16));
+            s_rec_frac += step;
+            if (s_rec_frac >> 16) { s_rec_frac &= 0xFFFFu; s_was = s_is; s_is = rec_next(); }
+        }
+        uvm2_jack_write(out, n);
+        room -= n;
+    }
+}
+
+/* ── WHICH, AND WHETHER: config/sound.cfg, "music=off", "chip" or "recording", and "voice=off" or
+ * "on" for the start-up one. Without the file: the recording if the card has one, else the chip's
+ * tune, and the voice on. ── */
+#define SOUND_CFG "config/sound.cfg"
+static const char *const music_names[] = { "off", "chip", "recording" };
+static int s_choice = -1, s_voice = 1;
+static int exists(const char *path) { FILINFO info; return f_stat(path, &info) == FR_OK; }
+int vmm_music_has(int which)
+{
+    return which == VMM_MUSIC_RECORDING ? exists(REC_FILE) : which == VMM_MUSIC_CHIP ? exists(MUSIC_FILE) : 1;
+}
+static void choice_read(void)
+{
+    char text[65] = { 0 };
+    FIL f;
+    UINT got = 0;
+    if (s_choice >= 0) return;
+    if (f_open(&f, SOUND_CFG, FA_READ) == FR_OK) {
+        if (f_read(&f, text, sizeof text - 1u, &got) != FR_OK) text[0] = 0;
+        f_close(&f);
+    }
+    s_voice = strstr(text, "voice=off") == 0;
+    s_choice = vmm_music_has(VMM_MUSIC_RECORDING) ? VMM_MUSIC_RECORDING : VMM_MUSIC_CHIP;
+    for (int i = 0; i < 3; i++) {
+        char line[24] = "music=";
+        strcat(line, music_names[i]);
+        if (strstr(text, line)) s_choice = i;
+    }
+}
+static int choice_write(void)
+{
+    char text[64] = "music=";
+    strcat(strcat(text, music_names[s_choice]), s_voice ? "\nvoice=on\n" : "\nvoice=off\n");
+    return uvm2_sd_write(SOUND_CFG, (const unsigned char *)text, (uint32_t)strlen(text));
+}
+int vmm_music_choice(void) { choice_read(); return s_choice; }
+int vmm_voice(void)        { choice_read(); return s_voice; }
+int vmm_music_choose(int which)
+{
+    choice_read();
+    s_choice = which;
+    vmm_music_stop();
+    vmm_music_start();
+    return choice_write();
+}
+int vmm_voice_set(int on) { choice_read(); s_voice = on != 0; return choice_write(); }
+
+void vmm_music_start(void)
+{
+    choice_read();
+    if (s_choice == VMM_MUSIC_OFF) return;
+    /* (the recording chosen, and gone from the card since: the chip's) */
+    if (s_choice == VMM_MUSIC_RECORDING && recording_start()) return;
+    chip_start();
 }
 
 /* ── THE START-UP VOICE: pitrexSample.raw at the card's top, what the baremetal tree's loader
@@ -215,6 +400,7 @@ void vmm_greeting(void)
 {
     FIL f;
     UINT got = 0;
+    if (!vmm_voice()) return;
     if (f_open(&f, GREETING_FILE, FA_READ) != FR_OK) return;
     const uint32_t size = (uint32_t)f_size(&f);
     uint8_t *raw = size && size <= GREETING_MAX_BYTES ? malloc(size) : 0;

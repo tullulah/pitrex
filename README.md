@@ -40,9 +40,11 @@ on GitHub.
 - **Vectrex cartridges:** the 31 original ones are on the card, in the menu under Vectrex, and under
   Vectrex (exact) with Malban's emulator. For another, put it in `roms/vectrex/` and give it a line in
   `vmmenu.base`: `Vectrex|Title|key|vecx_sdk.img,FILE.BIN`. There are no arcade ROMs here.
-- **Menu music and voice:** the music is ours (`music/menu_tune.py` is its score) and plays on the
-  console's speaker, or on a Bluetooth one while it is connected. For another, put a YM5 or YM6 file,
-  unpacked, as `menu.ym` at the card's top. The voice at power-on is `card/pitrexSample.raw` (8-bit, 15 kHz).
+- **Menu music and voice:** the music is ours (`music/menu_tune.py` is its score), for the console's own
+  sound chip. A recording can play instead: `music/recording.py` makes a `menu.pcm` from any audio file,
+  for the card's top. Settings > Sound chooses between them, or none, and switches off the voice at
+  power-on (`card/pitrexSample.raw`: 8-bit, 15 kHz). They play on the console's speaker, the music on a
+  Bluetooth one while it is connected.
 - **Files of yours on every card you build:** in `card-extra/`, laid out as on the card.
 
 ## Send a program without moving the card

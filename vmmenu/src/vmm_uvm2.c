@@ -456,6 +456,7 @@ int getkey(void)
 #define UNINSTALL_PREFIX "uninstall:"
 #define WIFI_PREFIX      "wifi:"
 #define BT_PREFIX        "bt:"
+#define SOUND_PREFIX     "sound:"
 /* A picture of the progress once a frame has gone by. Each picture waits for the frame's slot,
  * which is due by then, so it costs only its drawing. Every 250 ms the tube was dark between
  * pictures and the screen flickered (2026-11-29); every 40 ms, with a picture at every piece,
@@ -654,6 +655,7 @@ static void write_list(void)
     }
     put(&f, SETTINGS_GROUP "|WiFi|wifi|" WIFI_PREFIX "\n");
     put(&f, SETTINGS_GROUP "|Bluetooth|bluetooth|" BT_PREFIX "\n");
+    put(&f, SETTINGS_GROUP "|Sound|sound|" SOUND_PREFIX "\n");
     /* one line for all of them, which opens the list (uninstall_screen) */
     read_installed();
     if (s_installed_n) put(&f, SETTINGS_GROUP "|Uninstall game|uninstall|" UNINSTALL_PREFIX "\n");
@@ -922,6 +924,29 @@ static void bt_screen(void)
     }
 }
 
+/* ── "SOUND": the menu's music — none, the chip's or the recording, of those the card has — and
+ * the start-up voice. Button 4 on one takes it, and it is heard at once. ── */
+static void sound_screen(void)
+{
+    static const char *const names[] = { "MUSIC OFF", "MUSIC: CHIP", "MUSIC: RECORDING" };
+    int which[3], n = 0, cursor = 0, held = 0, failed = 0;
+    for (int i = VMM_MUSIC_OFF; i <= VMM_MUSIC_RECORDING; i++)
+        if (vmm_music_has(i)) { if (i == vmm_music_choice()) cursor = n; which[n++] = i; }
+    for (;;) {
+        char l[4][BT_LINE];
+        const char *lines[4] = { l[0], l[1], l[2], l[3] };
+        for (int i = 0; i < n; i++) snprintf(l[i], sizeof l[i], "%s%s", which[i] == vmm_music_choice() ? "* " : "", names[which[i]]);
+        snprintf(l[n], sizeof l[n], vmm_voice() ? "START VOICE ON" : "START VOICE OFF");
+        screen(failed ? "SOUND - NOT SAVED" : "SOUND", lines, n + 1, cursor, cursor == n ? "4 CHANGE   1 BACK" : "4 USE   1 BACK");
+        const int y = currentJoy1Y > STICK_STEP ? -1 : currentJoy1Y < -STICK_STEP ? 1 : 0;
+        if (y && !held) cursor = (cursor + y + n + 1) % (n + 1);
+        held = y != 0;
+        const uint8_t b = pressed();
+        if (b & BUTTON_1) return;
+        if (b & BUTTON_4) failed = !(cursor == n ? vmm_voice_set(!vmm_voice()) : vmm_music_choose(which[cursor]));
+    }
+}
+
 /* ── THE CREDITS. One table, in pages of two lines, for both places they show: the screen
  * saver, small at the foot of the screen, one page each time it comes round (author, called
  * by vmmenu.c for the last five seconds of every thirty, its brightness rising and falling);
@@ -1006,6 +1031,10 @@ void RunGame(char *gameargs, char *zvgargs)
     }
     if (strncmp(gameargs, BT_PREFIX, sizeof BT_PREFIX - 1) == 0) {
         bt_screen();
+        return;
+    }
+    if (strncmp(gameargs, SOUND_PREFIX, sizeof SOUND_PREFIX - 1) == 0) {
+        sound_screen();
         return;
     }
     remember();
