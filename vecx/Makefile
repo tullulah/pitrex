@@ -57,10 +57,15 @@ PITREX_CFLAGS += -include $(VECX_HERE)/vecx_seams.h $(VECX_TEST_CFLAGS)
 RECAL_CASE := case 0xF192:
 RECAL_LINE := CPU.reg_dp = 0xd0;
 RECAL_NEW  := CPU.reg_dp = 0xd0; if (!directEmulation) { DAC.curr_x = DAC_MAX_X / 2; DAC.curr_y = DAC_MAX_Y / 2; DAC.ysh = DAC.xsh = 0; VIA.pcr = 0xcc; VIA.ca2 = 0; VIA.ora = 0; VIA.orb = 1; VIA.t1ll = 0x7f; }
+# THE MEMORY A CARTRIDGE BRINGS (AnimAction's): malban_vecx/cart_ram.py, the same for both emulators
+RAM_GEN := $(shell mkdir -p $(GEN); python3 -I $(VECX_HERE)/../malban_vecx/cart_ram.py $(VECX)/vecx.c $(GEN)/vecx_ram.c && echo ok)
+ifneq ($(RAM_GEN),ok)
+$(error vecx: the writes to the cartridge are not in $(VECX)/vecx.c as cart_ram.py expects)
+endif
 VECX_GEN := $(shell mkdir -p $(GEN); n=$$(grep -cF '$(SOUND_LINE)' $(VECX)/vecx.c); m=$$(grep -cF '$(RECAL_CASE)' $(VECX)/vecx.c); \
               [ "$$n" = 1 ] && [ "$$m" = 1 ] && sed -e 's|$(SOUND_LINE)|$(SOUND_NEW)|' \
                   -e 's|$(COLOR_LINE)|$(COLOR_NEW)|' -e 's|$(PRINT_LINE)|$(PRINT_NEW)|' -e 's|$(PAT_LINE)|$(PAT_NEW)|' \
-                  -e '/$(RECAL_CASE)/,/break;/ s|$(RECAL_LINE)|$(RECAL_NEW)|' $(VECX)/vecx.c > $(GEN)/vecx_psg.c.new && \
+                  -e '/$(RECAL_CASE)/,/break;/ s|$(RECAL_LINE)|$(RECAL_NEW)|' $(GEN)/vecx_ram.c > $(GEN)/vecx_psg.c.new && \
               grep -qF 'VIA.t1ll = 0x7f; }' $(GEN)/vecx_psg.c.new && grep -qF 'VECX_COLOR(color)' $(GEN)/vecx_psg.c.new && grep -qF 'VECX_PRINTSTR(cycles)' $(GEN)/vecx_psg.c.new && grep -qF 'VECX_PATTERNED' $(GEN)/vecx_psg.c.new && \
               { cmp -s $(GEN)/vecx_psg.c.new $(GEN)/vecx_psg.c || cp $(GEN)/vecx_psg.c.new $(GEN)/vecx_psg.c; echo ok; })
 # THE EMULATED VIA REACHED THROUGH TO THE REAL ONE. e6522.c, even built without

@@ -22,6 +22,7 @@ rm -rf "$W"; mkdir -p "$W"
 cp -R "$MB/vectrexBase" "$W/vectrexBase"
 cp "$MB/Rules.mk" "$W/"            # the emulators include it as ../Rules.mk
 [ -n "$NOPATCH" ] || python3 -I "$HERE/reset.py" "$W/vectrexBase/main.c"
+[ -n "$NOPATCH" ] || python3 -I "$HERE/cart_ram.py" "$W/vectrexBase/vecx.c"
 SDK=$(cd "${UVMC2_SDK:-$HERE/../uvmc2-sdk}" && pwd)
 NM=$(cd "$HERE/../netmon" && pwd)
 cp -R "$W/vectrexBase" "$W/vectrexBase_bt"
