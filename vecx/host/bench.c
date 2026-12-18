@@ -69,12 +69,17 @@ void v_directDraw32(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t b)
  * picture as the board does, and its L lines must be the ones without it. The register holds its
  * last bit from the 8th dot to the next byte. The last byte is given up, as uvm2_draw_sweep_sr
  * does, and BENCH_FITS caps the bytes of a sweep. */
-volatile uint32_t DRAW_SCALE = VECX_SDK_UNIT;     /* the lines in the emulator's own units */
+volatile uint32_t DRAW_SCALE = 16;                /* 1/16 of a unit is then one of the emulator's */
 static int s_sweeps;
-int v_directSweepSR(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t b, const unsigned char *pattern, int n, int step)
+static int s_at_x, s_at_y, s_at_b;
+void uvm2_draw_intensity(int b) { s_at_b = b; }
+void uvm2_draw_jump_exact(int on) { (void)on; }
+void uvm2_draw_move_abs_q4(int x, int y) { s_at_x = x; s_at_y = y; }
+int uvm2_draw_sweep_sr_speed(int speed, const unsigned char *pattern, int n, int step)
 {
+    const int x0 = s_at_x, y0 = s_at_y, y1 = s_at_y, b = s_at_b;
     const int cap = getenv("BENCH_FITS") ? atoi(getenv("BENCH_FITS")) : n, fits = n < cap ? n : cap, drawn = fits > 1 ? fits - 1 : fits;
-    const int slots = step / 2, dots = drawn * slots, dot = (x1 - x0) / (n * slots);
+    const int slots = step / 2, dots = drawn * slots, dot = 2 * speed;
     s_sweeps++;
     for (int i = 0; i < dots; ) {
         #define LIT(k) ((k) < dots && (pattern[(k) / slots] >> ((k) % slots > 7 ? 0 : 7 - (k) % slots) & 1))

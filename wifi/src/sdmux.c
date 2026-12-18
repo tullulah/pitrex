@@ -152,17 +152,37 @@ void (*sd_mux_trace)(char op, uint32_t sector, uint32_t count, int way, int done
 #define TRACE(op, done) do { if (sd_mux_trace) sd_mux_trace(op, (uint32_t)sector, (uint32_t)count, WAY, done); } while (0)
 static DRESULT disk_read_way(BYTE pdrv, BYTE *buff, DWORD sector, UINT count);
 static DRESULT disk_write_way(BYTE pdrv, const BYTE *buff, DWORD sector, UINT count);
+/* WHILE THE SDK KEEPS THE LAST PICTURE UP (uvm2_redraw_keep: the installer, on one core), it is
+ * drawn between transfers, and those are no longer than KEEP_SECTORS: 32 KB, less than a picture. */
+extern void uvm2_redraw_wait(void) __attribute__((weak));
+extern int  uvm2_redraw_keeping(void) __attribute__((weak));
+enum { KEEP_SECTORS = 64, SECTOR_BYTES = 512 };
+static int keeping(void) { return uvm2_redraw_keeping && uvm2_redraw_wait && uvm2_redraw_keeping(); }
 DRESULT __wrap_disk_read(BYTE pdrv, BYTE *buff, DWORD sector, UINT count)
 {
     TRACE('r', -1);
-    const DRESULT r = disk_read_way(pdrv, buff, sector, count);
+    DRESULT r = RES_OK;
+    if (keeping()) {
+        for (UINT at = 0, n; r == RES_OK && at < count; at += n) {
+            n = count - at < KEEP_SECTORS ? count - at : KEEP_SECTORS;
+            r = disk_read_way(pdrv, buff + at * SECTOR_BYTES, sector + at, n);
+            uvm2_redraw_wait();
+        }
+    } else r = disk_read_way(pdrv, buff, sector, count);
     TRACE('r', r == RES_OK);
     return r;
 }
 DRESULT __wrap_disk_write(BYTE pdrv, const BYTE *buff, DWORD sector, UINT count)
 {
     TRACE('w', -1);
-    const DRESULT r = disk_write_way(pdrv, buff, sector, count);
+    DRESULT r = RES_OK;
+    if (keeping()) {
+        for (UINT at = 0, n; r == RES_OK && at < count; at += n) {
+            n = count - at < KEEP_SECTORS ? count - at : KEEP_SECTORS;
+            r = disk_write_way(pdrv, buff + at * SECTOR_BYTES, sector + at, n);
+            uvm2_redraw_wait();
+        }
+    } else r = disk_write_way(pdrv, buff, sector, count);
     TRACE('w', r == RES_OK);
     return r;
 }

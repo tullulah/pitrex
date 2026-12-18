@@ -7,7 +7,7 @@
  * jump's error, and were burnt, since a ramp has a shortest length (2026-12-18).
  *
  * Here the runs of a row are put together again into the bytes they came from and go out with
- * v_directSweepSR: one ramp, the shift register, the same dots. A row is recognised by the beam's
+ * uvm2_draw_sweep_sr_speed: one ramp, the shift register, the same dots. A row is recognised by the beam's
  * speed, kept for each line (VECX_COLOR, vecx_seams.h): its runs start and end on whole dots of 2
  * cycles, none is longer than a byte, and cells of 18 cycles hold them all. Anything else is drawn
  * as the lines it is. */
@@ -20,8 +20,16 @@ enum { DOT = 2, STEP = 18, SLOTS = STEP / DOT, BITS = 8,  /* cycles, cycles, dot
        SPEED_MAX = 126,                                  /* uvm2_draw_sweep_sr's */
        ROWS_MAX = 4096 };
 
-extern int v_directSweepSR(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t b,
-                           const unsigned char *pattern, int n, int step);
+extern void uvm2_draw_intensity(int b);
+extern void uvm2_draw_move_abs_q4(int x_q4, int y_q4);
+extern void uvm2_draw_jump_exact(int on);
+extern int  uvm2_draw_sweep_sr_speed(int speed, const unsigned char *pattern, int n, int step);
+/* the emulator's units (DAC value times cycles) in 1/16 of the SDK's, to the nearest */
+static int q4(int32_t v)
+{
+    const int32_t s = (int32_t)DRAW_SCALE;
+    return (int)((v * 16 + (v < 0 ? -s : s) / 2) / s);
+}
 
 int16_t vecx_speed[VECX_SPEEDS];             /* units a cycle in X, for each of vectors[] */
 
@@ -92,7 +100,17 @@ static int sweep(const struct row *r)
     for (int at = 0; at < n - 1; ) {                      /* as many as fit in one, and go on */
         uint8_t out[CELLS_MAX + 2] = { 0 };
         for (int i = at; i < n; i++) out[1 + i - at] = bytes[i];
-        const int done = v_directSweepSR(VECX_SIZE(x - cell), VECX_SIZE(y), VECX_SIZE(x + (n - at) * cell), VECX_SIZE(y), vectors[r->first].color, out, 1 + n - at, STEP) - 1;
+        /* at the cartridge's own speed: rounded from each row's length, the rows of a long line
+         * ran at different ones and its last letters came apart (2026-12-18) */
+        if (!vectors[r->first].color) return 1;
+        uvm2_draw_intensity(vectors[r->first].color);
+        /* EVERY ROW WHERE IT BELONGS. A jump is a whole speed for a time, and at this length it lands
+         * on multiples of half a row's height: rows 136 units apart came out at 131, 131, 196, a gap
+         * across the middle of the letters (Aklabeth, 2026-12-18). */
+        uvm2_draw_jump_exact(1);
+        uvm2_draw_move_abs_q4(q4(x - cell), q4(y));
+        uvm2_draw_jump_exact(0);
+        const int done = uvm2_draw_sweep_sr_speed(vecx_speed[r->first], out, 1 + n - at, STEP) - 1;
         if (done <= 0) return at > 0;
         at += done;
         x += done * cell;

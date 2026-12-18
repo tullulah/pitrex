@@ -669,10 +669,13 @@ m_node *__real_createlist(void);
 m_node *__wrap_createlist(void)
 {
     char failed[64];
-    if (uvm2_uvp_install_pending(progress, failed, sizeof failed) || failed[0]) {
-        if (failed[0]) message("COULD NOT INSTALL", failed, 150);
-    }
+    uvm2_redraw_keep(1);          /* the screen stays lit through the card's waits, on one core */
+    uvm2_uvp_install_pending(progress, failed, sizeof failed);
+    uvm2_redraw_keep(0);
+    if (failed[0]) message("COULD NOT INSTALL", failed, 150);
+    uvm2_redraw_keep(1);
     write_list();
+    uvm2_redraw_keep(0);
     return __real_createlist();
 }
 
@@ -746,8 +749,10 @@ static void uninstall_screen(void)
         const uint8_t b = pressed();
         if (asking) {
             if (b & BUTTON_4) {
+                uvm2_redraw_keep(1);
                 uvm2_uvp_uninstall(s_installed[cursor].id);
                 read_installed();
+                uvm2_redraw_keep(0);
                 asking = 0;
             } else if (b) asking = 0;
         } else {

@@ -138,6 +138,7 @@ static int data_error(const char *where)
     return 1;
 }
 
+extern void uvm2_redraw_wait(void) __attribute__((weak));
 /* the card back in "transfer" and ready for data, after a write */
 static int card_ready(void)
 {
@@ -145,6 +146,7 @@ static int card_ready(void)
         uint32_t r;
         if (!cmd(13, s_rca << 16, 0, &r)) return 0;
         if ((r & 0x100u) && ((r >> 9) & 0xFu) == 4u) return 1;
+        if (uvm2_redraw_wait) uvm2_redraw_wait();      /* the card is writing: the picture goes on */
     }
     return fail("the card stayed busy after a write", 0);
 }

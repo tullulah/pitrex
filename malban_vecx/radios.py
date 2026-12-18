@@ -10,13 +10,21 @@ INCLUDE = '#include "radios.h"\n'
 EDITS = {
     'vecx.c': [
         ('#include "e8910.h"\n', '#include "e8910.h"\n' + INCLUDE),
-        ('\t\t  v_writePSG(snd_select, VIA.ora);\n', '\t\t  if (!radios_take(snd_select, VIA.ora)) v_writePSG(snd_select, VIA.ora);\n'),
+        ('pace_sync(); v_writePSG(snd_select, VIA.ora);', 'pace_sync(); if (!radios_take(snd_select, VIA.ora)) v_writePSG(snd_select, VIA.ora);'),
+        # (BITA or BITB with 0x20, not a 0x20 that happens to be in the other register: a Moveto_d to
+        # X = 0x20 waits for its ramp with A = 0x40, and the monitor had its turn there, 2 ms with
+        # the beam on its way to a stroke)
+        ('static uint8_t vx_read8(uint16_t address)\n{\n',
+         'static uint8_t vx_read8(uint16_t address);\nstatic int t2_asked(void)\n{\n'
+         '\tconst uint8_t direct = vx_read8(CPU.reg_pc - 2), extended = vx_read8(CPU.reg_pc - 3);\n'
+         '\treturn ((direct == 0x95 || extended == 0xB5) && CPU.reg_a == 0x20) || ((direct == 0xD5 || extended == 0xF5) && CPU.reg_b == 0x20);\n}\n'
+         'static uint8_t vx_read8(uint16_t address)\n{\n'),
         # the answer to a read of port B or of the interrupt flags, before anything looks at it
         ('                data =  V_GET(address);\n              }\n#ifdef DIRECT_EMULATION\n',
          '                data =  V_GET(address);\n'
          '                if ((address & 0xf) == 0) data = radios_port_b(data, VIA.orb, VIA.ora);\n'
          '                /* T2 asked about (0x20), no ramp running (T1 out, 0x40): the frame is drawn */\n'
-         '                if ((address & 0xf) == 0xd && (data & 0x40) && (CPU.reg_a == 0x20 || CPU.reg_b == 0x20)) radios_idle(!(data & 0x20));\n'
+         '                if ((address & 0xf) == 0xd && (data & 0x40) && t2_asked()) radios_idle(!(data & 0x20));\n'
          '              }\n#ifdef DIRECT_EMULATION\n'),
         ('                    vectrexButtonState = data;\n',
          '                    data = radios_buttons(data);\n                    vectrexButtonState = data;\n'),

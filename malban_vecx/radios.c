@@ -8,7 +8,8 @@
  * WHEN THE MONITOR RUNS: on the first Zero it is this program that calls it, and the emulated
  * program draws with the console's own timing, so it is called only where that program waits
  * for its frame's timer (T2) and no ramp is running: the beam is off and nobody is counting.
- * With time left for it in T2, or, in a game that leaves none, once every LATE_US anyway: a
+ * With time left in T2 for a turn like the longest of late (they take from a half to three
+ * milliseconds, as the speaker and the WiFi ask), or, in a game that leaves none, once every LATE_US anyway: a
  * frame a little longer, not the sound cut.
  *
  * THE SOUND. The program's writes to the PSG are kept; with a speaker connected they are
@@ -72,11 +73,11 @@ uint8_t radios_strobe(uint16_t address, uint8_t data, int reg)
 uint32_t radios_turns, radios_late, radios_turn_max_us;
 void radios_idle(int waiting)
 {
-    enum { EVERY_US = 4000, LATE_US = 15000, ROOM_T2 = 6 };     /* ROOM_T2: 256 E cycles each, ~1 ms */
-    static uint32_t at;
+    enum { EVERY_US = 4000, LATE_US = 15000, T2_HI_US = 171, FORGET = 32 };     /* T2_HI counts 256 E cycles */
+    static uint32_t at, longest;
     const uint32_t since = uvm2_now_us() - at;
     if (since < EVERY_US) return;
-    if (since < LATE_US && (!waiting || vectrexread(T2_HI) < ROOM_T2)) return;
+    if (since < LATE_US && (!waiting || vectrexread(T2_HI) < longest / T2_HI_US + 2)) return;
     if (since >= LATE_US) radios_late++;
     at = uvm2_now_us();
     netmon_poll();
@@ -85,6 +86,7 @@ void radios_idle(int waiting)
     if (bt) psg_bt_render(psg_bt_space());
     radios_turns++;
     const uint32_t took = uvm2_now_us() - at;
+    longest = took > longest ? took : longest - (longest - took) / FORGET;
     if (took > radios_turn_max_us) radios_turn_max_us = took;
 }
 
