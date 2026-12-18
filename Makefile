@@ -40,6 +40,8 @@ card: bootstrap menu monitor programs emulators settings firmware
 	awk -F'|' '{ print "Vectrex|" $$2 "|" $$1 "|vecx_sdk.img," $$1 } { exact = exact "Vectrex (exact)|" $$2 "|exact_" $$1 "|vectrexexact.img," $$1 "\n" } END { printf "%s", exact }' cartridges/titles.lst >> $(CARD)/vmmenu.base
 	cp build/malban_vecx/zero1/*.img $(CARD)/piZero1/
 	cp build/malban_vecx/zero2/*.img malban-settings/build/visettings.img $(CARD)/games/
+	# your own files, if any (card-extra/, not in git): menu music, config/wifi.cfg, packages
+	[ ! -d card-extra ] || cp -R card-extra/. $(CARD)/
 	@echo "card: $$(du -sh $(CARD) | cut -f1) in $(CARD)"
 
 # the files themselves at the zip's top: unpacked on an empty FAT32 card, it starts

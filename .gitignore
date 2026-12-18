@@ -6,3 +6,4 @@ __pycache__/
 .DS_Store
 /card/config/wifi.cfg
 /vmmenu/src/vmm_not_here.h
+/card-extra/

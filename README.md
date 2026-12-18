@@ -40,7 +40,10 @@ on GitHub.
 - **Vectrex cartridges:** the 31 original ones are on the card, in the menu under Vectrex, and under
   Vectrex (exact) with Malban's emulator. For another, put it in `roms/vectrex/` and give it a line in
   `vmmenu.base`: `Vectrex|Title|key|vecx_sdk.img,FILE.BIN`. There are no arcade ROMs here.
-- **Menu music and voice:** `menu.ym` and `pitrexSample.raw` at the card's top, if you have them.
+- **Menu music and voice:** `menu.ym` (YM5 or YM6, unpacked) and `pitrexSample.raw` (8-bit, 15 kHz)
+  at the card's top. They play on the console's speaker, the music on a Bluetooth one while it is
+  connected. Neither is here: the ones PiTrex cards have carried are not ours to publish.
+- **Files of yours on every card you build:** in `card-extra/`, laid out as on the card.
 
 ## Send a program without moving the card
 
