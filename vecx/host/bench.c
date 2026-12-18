@@ -31,7 +31,8 @@ uint8_t v_readPSG(uint8_t r)
 {
     if (r != PSG_PORT) return 0xFF;
     const int pressed = s_frame >= PRESS_FROM && (s_frame - PRESS_FROM) % PRESS_EVERY < PRESS_FRAMES;
-    return pressed ? (uint8_t)~BUTTON_4 : 0xFF;
+    /* (BENCH_BUTTONS in the environment: others, a bit each) */
+    return pressed ? (uint8_t)~(getenv("BENCH_BUTTONS") ? atoi(getenv("BENCH_BUTTONS")) : BUTTON_4) : 0xFF;
 }
 void v_setBrightness(uint8_t b) { (void)b; }
 void v_resetIntegratorOffsets0(void) { }
@@ -64,12 +65,33 @@ void v_directDraw32(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t b)
     if (s_frame >= s_first && s_frame < s_first + s_count)
         printf("P %d %d %d %d %d %d\n", s_frame, x0, y0, x1, y1, b);
 }
+/* The text's sweeps (vecx_text.c), put back into the lines they stand for: BENCH_SWEEP=1 draws the
+ * picture as the board does, and its L lines must be the ones without it. The register holds its
+ * last bit from the 8th dot to the next byte. The last byte is given up, as uvm2_draw_sweep_sr
+ * does, and BENCH_FITS caps the bytes of a sweep. */
+volatile uint32_t DRAW_SCALE = VECX_SDK_UNIT;     /* the lines in the emulator's own units */
+static int s_sweeps;
+int v_directSweepSR(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t b, const unsigned char *pattern, int n, int step)
+{
+    const int cap = getenv("BENCH_FITS") ? atoi(getenv("BENCH_FITS")) : n, fits = n < cap ? n : cap, drawn = fits > 1 ? fits - 1 : fits;
+    const int slots = step / 2, dots = drawn * slots, dot = (x1 - x0) / (n * slots);
+    s_sweeps++;
+    for (int i = 0; i < dots; ) {
+        #define LIT(k) ((k) < dots && (pattern[(k) / slots] >> ((k) % slots > 7 ? 0 : 7 - (k) % slots) & 1))
+        if (!LIT(i)) { i++; continue; }
+        int e = i;
+        while (LIT(e)) e++;
+        printf("L %d %d %d %d %d %d\n", s_frame, x0 + i * dot, y0, x0 + e * dot, y1, b);
+        i = e;
+    }
+    return drawn;
+}
 /* main.c's render(), with the drawing replaced by a line of text */
 static void render(void)
 {
     if (s_frame >= s_first && s_frame < s_first + s_count)
         for (size_t v = 0; v < vector_draw_cnt; v++)
-            printf("L %d %d %d %d %d %d\n", s_frame,
+            if (!getenv("BENCH_SWEEP") || !vecx_text_line(v)) printf("L %d %d %d %d %d %d\n", s_frame,
                    (int)vectors[v].x0 - DAC_MAX_X / 2, -((int)vectors[v].y0 - DAC_MAX_Y / 2),
                    (int)vectors[v].x1 - DAC_MAX_X / 2, -((int)vectors[v].y1 - DAC_MAX_Y / 2),
                    vectors[v].color);

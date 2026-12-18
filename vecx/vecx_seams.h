@@ -6,10 +6,15 @@
 #define VECX_TEST_BRIGHT      0x5F     /* VECX_TEST_FLAT: every line at this */
 
 #ifdef VECX_TEST_FLAT
-#define VECX_COLOR(c) VECX_TEST_BRIGHT
+#define VECX_COLOR_IS(c) VECX_TEST_BRIGHT
 #else
-#define VECX_COLOR(c) (c)
+#define VECX_COLOR_IS(c) (c)
 #endif
+/* ...and, as the line is kept, the beam's speed in X goes beside it (vecx_text.c) */
+#define VECX_SPEEDS 8192
+extern short vecx_speed[VECX_SPEEDS];
+#define VECX_COLOR(c) ((void)(vector_draw_cnt < VECX_SPEEDS ? (vecx_speed[vector_draw_cnt] = \
+        (short)(DAC.vector_dx < -32767 || DAC.vector_dx > 32767 ? 0 : DAC.vector_dx)) : 0), VECX_COLOR_IS(c))
 
 #ifdef VECX_TEST_MUTE
 #define VECX_PSG(reg, value) ((void)0)
@@ -49,6 +54,13 @@ extern void v_readJoystick2Analog(void);
         vecx_input(VECTREX_PAD2_Y, VECX_POT(currentJoy2Y)); \
     } while (0)
 
+/* THE SIZE. The emulated beam's unit is the DAC's value times a cycle, the console's own. The SDK's
+ * is 1/127 of a unit of its own, for which it travels DRAW_SCALE (160, or the calibration's) of
+ * those: unscaled, the picture was 26% bigger than the Vectrex's (2026-12-18). */
+#define VECX_SDK_UNIT 127
+extern volatile uint32_t DRAW_SCALE;
+#define VECX_SIZE(v) ((int32_t)(v) * VECX_SDK_UNIT / (int32_t)DRAW_SCALE)
+
 /* THE BIOS'S DASHED LINES (Draw_Pat_VL: the two boxes of the intro, with a pattern that moves
  * every few frames). His source hands each line to his library with the pattern byte, and his
  * library sends that byte to the console's shift register, which blanks the beam on its
@@ -82,7 +94,8 @@ static inline void vecx_draw_patterned(int32_t x0, int32_t y0, int32_t x1, int32
         c = e;
     }
 }
-#define VECX_PATTERNED(x0, y0, x1, y1, b, pattern, scale) vecx_draw_patterned(x0, y0, x1, y1, b, pattern, scale)
+#define VECX_PATTERNED(x0, y0, x1, y1, b, pattern, scale) \
+    vecx_draw_patterned(VECX_SIZE(x0), VECX_SIZE(y0), VECX_SIZE(x1), VECX_SIZE(y1), b, pattern, scale)
 
 /* THE BEAM ON THE TUBE, BEHIND THE INTEGRATORS (gen_edac.py says why and where the number
  * comes from). The analog step's inputs for this cycle go in, the ones of VECX_BEAM_LAG cycles
@@ -111,7 +124,22 @@ static inline void VECX_BEAM_LAG_STEP(uint8_t *ramp, int32_t *dx, int32_t *dy, i
      (((v) > 0 && vectors[(v) - 1].x1 == vectors[v].x0 && vectors[(v) - 1].y1 == vectors[v].y0) || \
       ((v) + 1 < vector_draw_cnt && vectors[(v) + 1].x0 == vectors[v].x0 && vectors[(v) + 1].y0 == vectors[v].y0)))
 #define VECX_LINE(v, x0, y0, x1, y1, c) \
-    do { if (!VECX_IS_CORNER_DWELL(v)) v_directDraw32(x0, y0, x1, y1, c); } while (0)
+    do { if (!vecx_text_line(v) && !VECX_IS_CORNER_DWELL(v)) v_directDraw32(VECX_SIZE(x0), VECX_SIZE(y0), VECX_SIZE(x1), VECX_SIZE(y1), c); } while (0)
+/* the rows of the BIOS's text, each in one sweep (vecx_text.c) */
+extern int vecx_text_line(uint32_t v);
+
+/* The time between two of the program's pictures, in its own cycles (recal.py; vecx_pace.c). */
+#ifdef VECX_HOST
+#define VECX_PERIOD(cycles) ((void)0)
+#define VECX_TURN() ((void)0)
+#else
+extern void vecx_pace(uint32_t period);
+#define VECX_PERIOD(cycles) vecx_pace(cycles)
+/* Between two of its instructions, now and then: the last picture again if it is time (one core). */
+extern void uvm2_redraw_poll(void);
+#define VECX_TURN_EVERY 64               /* instructions, a power of two: some tens of microseconds */
+#define VECX_TURN() do { static unsigned n_; if (!(++n_ & (VECX_TURN_EVERY - 1))) uvm2_redraw_poll(); } while (0)
+#endif
 
 /* Where its settings file is (the Makefile: it starts in roms/, and the file is not a rom). */
 #define VECX_INI "/gamedata/vecx/vectrex.ini"
