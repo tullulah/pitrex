@@ -1,0 +1,8 @@
+build/
+build_*/
+gen/
+*.o
+__pycache__/
+.DS_Store
+/card/config/wifi.cfg
+/vmmenu/src/vmm_not_here.h

@@ -1,0 +1,384 @@
+{
+ "version": "1.0",
+ "name": "vectorbeam",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "logos_to_vec.py",
+  "from": "VMMenu vmmenu.c, vbeamlogo"
+ },
+ "menu": {
+  "group": [
+   "VECTORBEAM"
+  ],
+  "colour": "yellow",
+  "scale": 1.0,
+  "turn": 90,
+  "edge": 80,
+  "depth": 9
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "vectorbeam_0",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -180.0,
+       "y": 28.0
+      },
+      {
+       "x": -172.0,
+       "y": 20.0
+      },
+      {
+       "x": -180.0,
+       "y": 12.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_1",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -172.0,
+       "y": 20.0
+      },
+      {
+       "x": -248.0,
+       "y": 20.0
+      },
+      {
+       "x": -248.0,
+       "y": -24.0
+      },
+      {
+       "x": 248.0,
+       "y": -24.0
+      },
+      {
+       "x": 248.0,
+       "y": 20.0
+      },
+      {
+       "x": 172.0,
+       "y": 20.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -156.0,
+       "y": 20.0
+      },
+      {
+       "x": -144.0,
+       "y": -8.0
+      },
+      {
+       "x": -132.0,
+       "y": 20.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -100.0,
+       "y": 20.0
+      },
+      {
+       "x": -116.0,
+       "y": 20.0
+      },
+      {
+       "x": -116.0,
+       "y": -8.0
+      },
+      {
+       "x": -100.0,
+       "y": -8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -100.0,
+       "y": 8.0
+      },
+      {
+       "x": -116.0,
+       "y": 8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -72.0,
+       "y": 20.0
+      },
+      {
+       "x": -88.0,
+       "y": 20.0
+      },
+      {
+       "x": -88.0,
+       "y": -8.0
+      },
+      {
+       "x": -72.0,
+       "y": -8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_6",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -32.0,
+       "y": 20.0
+      },
+      {
+       "x": -56.0,
+       "y": 20.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_7",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -44.0,
+       "y": 20.0
+      },
+      {
+       "x": -44.0,
+       "y": -8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_8",
+     "intensity": 127,
+     "closed": true,
+     "points": [
+      {
+       "x": -4.0,
+       "y": 20.0
+      },
+      {
+       "x": -20.0,
+       "y": 20.0
+      },
+      {
+       "x": -20.0,
+       "y": -8.0
+      },
+      {
+       "x": -4.0,
+       "y": -8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_9",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 28.0,
+       "y": -8.0
+      },
+      {
+       "x": 12.0,
+       "y": 8.0
+      },
+      {
+       "x": 28.0,
+       "y": 8.0
+      },
+      {
+       "x": 28.0,
+       "y": 20.0
+      },
+      {
+       "x": 8.0,
+       "y": 20.0
+      },
+      {
+       "x": 8.0,
+       "y": -8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_10",
+     "intensity": 127,
+     "closed": true,
+     "points": [
+      {
+       "x": 56.0,
+       "y": 20.0
+      },
+      {
+       "x": 40.0,
+       "y": 20.0
+      },
+      {
+       "x": 40.0,
+       "y": -8.0
+      },
+      {
+       "x": 56.0,
+       "y": -8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_11",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 56.0,
+       "y": 8.0
+      },
+      {
+       "x": 44.0,
+       "y": 8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_12",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 88.0,
+       "y": 20.0
+      },
+      {
+       "x": 68.0,
+       "y": 20.0
+      },
+      {
+       "x": 68.0,
+       "y": -8.0
+      },
+      {
+       "x": 88.0,
+       "y": -8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_13",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 88.0,
+       "y": 8.0
+      },
+      {
+       "x": 72.0,
+       "y": 8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_14",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 128.0,
+       "y": -8.0
+      },
+      {
+       "x": 116.0,
+       "y": 20.0
+      },
+      {
+       "x": 100.0,
+       "y": -8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_15",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 108.0,
+       "y": 8.0
+      },
+      {
+       "x": 120.0,
+       "y": 8.0
+      }
+     ]
+    },
+    {
+     "name": "vectorbeam_16",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 156.0,
+       "y": -8.0
+      },
+      {
+       "x": 156.0,
+       "y": 20.0
+      },
+      {
+       "x": 148.0,
+       "y": 8.0
+      },
+      {
+       "x": 136.0,
+       "y": 20.0
+      },
+      {
+       "x": 136.0,
+       "y": -8.0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

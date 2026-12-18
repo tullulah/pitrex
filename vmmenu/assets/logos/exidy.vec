@@ -1,0 +1,216 @@
+{
+ "version": "1.0",
+ "name": "exidy",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "text_to_vec.py",
+  "from": "VMMenu vchars.c",
+  "text": "EXIDY"
+ },
+ "menu": {
+  "group": [
+   "EXIDY"
+  ],
+  "colour": "white",
+  "scale": 1.0,
+  "turn": 90,
+  "edge": 80,
+  "depth": 11
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "exidy_0",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -75,
+       "y": -30
+      },
+      {
+       "x": -105,
+       "y": -30
+      },
+      {
+       "x": -105,
+       "y": 30
+      },
+      {
+       "x": -75,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "exidy_1",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -105,
+       "y": 0
+      },
+      {
+       "x": -90,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "exidy_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -60,
+       "y": 30
+      },
+      {
+       "x": -30,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "exidy_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -60,
+       "y": -30
+      },
+      {
+       "x": -30,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "exidy_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 0,
+       "y": -30
+      },
+      {
+       "x": 0,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "exidy_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -15,
+       "y": 30
+      },
+      {
+       "x": 15,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "exidy_6",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -15,
+       "y": -30
+      },
+      {
+       "x": 15,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "exidy_7",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 30,
+       "y": -30
+      },
+      {
+       "x": 45,
+       "y": -30
+      },
+      {
+       "x": 60,
+       "y": -15
+      },
+      {
+       "x": 60,
+       "y": 15
+      },
+      {
+       "x": 45,
+       "y": 30
+      },
+      {
+       "x": 30,
+       "y": 30
+      },
+      {
+       "x": 30,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "exidy_8",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 75,
+       "y": 30
+      },
+      {
+       "x": 90,
+       "y": 0
+      },
+      {
+       "x": 105,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "exidy_9",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 90,
+       "y": 0
+      },
+      {
+       "x": 90,
+       "y": -30
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,278 @@
+{
+ "version": "1.0",
+ "name": "nintendo",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "text_to_vec.py",
+  "from": "VMMenu vchars.c",
+  "text": "NINTENDO"
+ },
+ "menu": {
+  "group": [
+   "NINTENDO"
+  ],
+  "colour": "white",
+  "scale": 1.0,
+  "turn": 90,
+  "edge": 80,
+  "depth": 11
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "nintendo_0",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -172,
+       "y": -30
+      },
+      {
+       "x": -172,
+       "y": 30
+      },
+      {
+       "x": -142,
+       "y": -30
+      },
+      {
+       "x": -142,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_1",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -112,
+       "y": -30
+      },
+      {
+       "x": -112,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -128,
+       "y": 30
+      },
+      {
+       "x": -98,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -128,
+       "y": -30
+      },
+      {
+       "x": -98,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -82,
+       "y": -30
+      },
+      {
+       "x": -82,
+       "y": 30
+      },
+      {
+       "x": -52,
+       "y": -30
+      },
+      {
+       "x": -52,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -22,
+       "y": -30
+      },
+      {
+       "x": -22,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_6",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -38,
+       "y": 30
+      },
+      {
+       "x": -8,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_7",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 38,
+       "y": -30
+      },
+      {
+       "x": 8,
+       "y": -30
+      },
+      {
+       "x": 8,
+       "y": 30
+      },
+      {
+       "x": 38,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_8",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 8,
+       "y": 0
+      },
+      {
+       "x": 22,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "nintendo_9",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 52,
+       "y": -30
+      },
+      {
+       "x": 52,
+       "y": 30
+      },
+      {
+       "x": 82,
+       "y": -30
+      },
+      {
+       "x": 82,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_10",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 98,
+       "y": -30
+      },
+      {
+       "x": 112,
+       "y": -30
+      },
+      {
+       "x": 128,
+       "y": -15
+      },
+      {
+       "x": 128,
+       "y": 15
+      },
+      {
+       "x": 112,
+       "y": 30
+      },
+      {
+       "x": 98,
+       "y": 30
+      },
+      {
+       "x": 98,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "nintendo_11",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 142,
+       "y": -30
+      },
+      {
+       "x": 172,
+       "y": -30
+      },
+      {
+       "x": 172,
+       "y": 30
+      },
+      {
+       "x": 142,
+       "y": 30
+      },
+      {
+       "x": 142,
+       "y": -30
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+[submodule "uvmc2-sdk"]
+	path = uvmc2-sdk
+	url = https://github.com/tullulah/uvmc2-sdk.git
+[submodule "third_party/pitrex-baremetal"]
+	path = third_party/pitrex-baremetal
+	url = https://github.com/malbanGit/pitrex-baremetal.git

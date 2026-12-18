@@ -1,0 +1,4 @@
+# Save this as config/wifi.cfg on the card.
+ssid=
+password=
+autoconnect=true

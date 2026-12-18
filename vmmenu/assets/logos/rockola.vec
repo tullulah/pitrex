@@ -1,0 +1,274 @@
+{
+ "version": "1.0",
+ "name": "rockola",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "text_to_vec.py",
+  "from": "VMMenu vchars.c",
+  "text": "ROCK-OLA"
+ },
+ "menu": {
+  "group": [
+   "ROCK-OLA"
+  ],
+  "colour": "yellow",
+  "scale": 1.0,
+  "turn": 90,
+  "edge": 80,
+  "depth": 11
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "rockola_0",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -172,
+       "y": -30
+      },
+      {
+       "x": -172,
+       "y": 30
+      },
+      {
+       "x": -142,
+       "y": 30
+      },
+      {
+       "x": -142,
+       "y": 0
+      },
+      {
+       "x": -172,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "rockola_1",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -158,
+       "y": 0
+      },
+      {
+       "x": -142,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "rockola_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -128,
+       "y": -30
+      },
+      {
+       "x": -98,
+       "y": -30
+      },
+      {
+       "x": -98,
+       "y": 30
+      },
+      {
+       "x": -128,
+       "y": 30
+      },
+      {
+       "x": -128,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "rockola_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -52,
+       "y": -30
+      },
+      {
+       "x": -82,
+       "y": -30
+      },
+      {
+       "x": -82,
+       "y": 30
+      },
+      {
+       "x": -52,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "rockola_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -38,
+       "y": -30
+      },
+      {
+       "x": -38,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "rockola_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -38,
+       "y": 0
+      },
+      {
+       "x": -8,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "rockola_6",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -38,
+       "y": 0
+      },
+      {
+       "x": -8,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "rockola_7",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 8,
+       "y": 0
+      },
+      {
+       "x": 38,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "rockola_8",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 52,
+       "y": -30
+      },
+      {
+       "x": 82,
+       "y": -30
+      },
+      {
+       "x": 82,
+       "y": 30
+      },
+      {
+       "x": 52,
+       "y": 30
+      },
+      {
+       "x": 52,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "rockola_9",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 98,
+       "y": 30
+      },
+      {
+       "x": 98,
+       "y": -30
+      },
+      {
+       "x": 128,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "rockola_10",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 142,
+       "y": -30
+      },
+      {
+       "x": 142,
+       "y": 0
+      },
+      {
+       "x": 158,
+       "y": 30
+      },
+      {
+       "x": 172,
+       "y": 0
+      },
+      {
+       "x": 172,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "rockola_11",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 142,
+       "y": 0
+      },
+      {
+       "x": 172,
+       "y": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

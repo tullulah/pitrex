@@ -1,0 +1,197 @@
+{
+ "version": "1.0",
+ "name": "vectrex_studio",
+ "canvas": {
+  "width": 512,
+  "height": 512,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "svg_to_vec.py",
+  "from": "vectrex-pseudo-python/ide/electron/build/icon.svg"
+ },
+ "menu": {
+  "group": [
+   "VECTREX STUDIO SDK"
+  ],
+  "colour": "white",
+  "scale": 0.45,
+  "turn": 0,
+  "edge": 130,
+  "depth": 65
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "vectrex_studio_0",
+     "intensity": 127,
+     "closed": true,
+     "points": [
+      {
+       "x": -20,
+       "y": 180
+      },
+      {
+       "x": -100,
+       "y": 180
+      },
+      {
+       "x": -100,
+       "y": 100
+      },
+      {
+       "x": -140,
+       "y": 100
+      },
+      {
+       "x": -140,
+       "y": -20
+      },
+      {
+       "x": -100,
+       "y": -20
+      },
+      {
+       "x": -100,
+       "y": -60
+      },
+      {
+       "x": 20,
+       "y": -60
+      },
+      {
+       "x": 20,
+       "y": -20
+      },
+      {
+       "x": 60,
+       "y": -20
+      },
+      {
+       "x": 60,
+       "y": 100
+      },
+      {
+       "x": 20,
+       "y": 100
+      },
+      {
+       "x": 20,
+       "y": 180
+      }
+     ]
+    },
+    {
+     "name": "vectrex_studio_1",
+     "intensity": 127,
+     "closed": true,
+     "points": [
+      {
+       "x": -80,
+       "y": 160
+      },
+      {
+       "x": -50,
+       "y": 160
+      },
+      {
+       "x": -50,
+       "y": 130
+      },
+      {
+       "x": -80,
+       "y": 130
+      }
+     ]
+    },
+    {
+     "name": "vectrex_studio_2",
+     "intensity": 127,
+     "closed": true,
+     "points": [
+      {
+       "x": 20,
+       "y": -180
+      },
+      {
+       "x": 100,
+       "y": -180
+      },
+      {
+       "x": 100,
+       "y": -100
+      },
+      {
+       "x": 140,
+       "y": -100
+      },
+      {
+       "x": 140,
+       "y": 20
+      },
+      {
+       "x": 100,
+       "y": 20
+      },
+      {
+       "x": 100,
+       "y": 60
+      },
+      {
+       "x": -20,
+       "y": 60
+      },
+      {
+       "x": -20,
+       "y": 20
+      },
+      {
+       "x": -60,
+       "y": 20
+      },
+      {
+       "x": -60,
+       "y": -100
+      },
+      {
+       "x": -20,
+       "y": -100
+      },
+      {
+       "x": -20,
+       "y": -180
+      }
+     ]
+    },
+    {
+     "name": "vectrex_studio_3",
+     "intensity": 127,
+     "closed": true,
+     "points": [
+      {
+       "x": 50,
+       "y": -130
+      },
+      {
+       "x": 80,
+       "y": -130
+      },
+      {
+       "x": 80,
+       "y": -160
+      },
+      {
+       "x": 50,
+       "y": -160
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

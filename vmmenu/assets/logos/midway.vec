@@ -1,0 +1,217 @@
+{
+ "version": "1.0",
+ "name": "midway",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "logos_to_vec.py",
+  "from": "VMMenu vmmenu.c, midwaylogo"
+ },
+ "menu": {
+  "group": [
+   "MIDWAY"
+  ],
+  "colour": "white",
+  "scale": 1.0,
+  "turn": 0,
+  "edge": 130,
+  "depth": 38
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "midway_0",
+     "intensity": 127,
+     "closed": true,
+     "points": [
+      {
+       "x": -16.0,
+       "y": 76.0
+      },
+      {
+       "x": -68.0,
+       "y": -72.0
+      },
+      {
+       "x": -44.0,
+       "y": -72.0
+      },
+      {
+       "x": -32.0,
+       "y": -36.0
+      },
+      {
+       "x": -32.0,
+       "y": -72.0
+      },
+      {
+       "x": -16.0,
+       "y": -72.0
+      },
+      {
+       "x": 8.0,
+       "y": -36.0
+      },
+      {
+       "x": -4.0,
+       "y": -72.0
+      },
+      {
+       "x": 16.0,
+       "y": -72.0
+      },
+      {
+       "x": 70.0,
+       "y": 76.0
+      },
+      {
+       "x": 40.0,
+       "y": 76.0
+      },
+      {
+       "x": 8.0,
+       "y": 32.0
+      },
+      {
+       "x": 8.0,
+       "y": 76.0
+      }
+     ]
+    },
+    {
+     "name": "midway_1",
+     "intensity": 127,
+     "closed": true,
+     "points": [
+      {
+       "x": -32.0,
+       "y": 108.0
+      },
+      {
+       "x": -100.0,
+       "y": -104.0
+      },
+      {
+       "x": 28.0,
+       "y": -104.0
+      },
+      {
+       "x": 100.0,
+       "y": 108.0
+      }
+     ]
+    },
+    {
+     "name": "midway_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -66.0,
+       "y": 0.0
+      },
+      {
+       "x": -44.0,
+       "y": 0.0
+      }
+     ]
+    },
+    {
+     "name": "midway_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -20.0,
+       "y": 0.0
+      },
+      {
+       "x": 20.0,
+       "y": 0.0
+      }
+     ]
+    },
+    {
+     "name": "midway_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -20.0,
+       "y": 0.0
+      },
+      {
+       "x": -8.0,
+       "y": 40.0
+      },
+      {
+       "x": -8.0,
+       "y": 0.0
+      }
+     ]
+    },
+    {
+     "name": "midway_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -12.0,
+       "y": 0.0
+      },
+      {
+       "x": -12.0,
+       "y": -32.0
+      },
+      {
+       "x": 12.0,
+       "y": 0.0
+      }
+     ]
+    },
+    {
+     "name": "midway_6",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 8.0,
+       "y": 0.0
+      },
+      {
+       "x": 36.0,
+       "y": 40.0
+      },
+      {
+       "x": 20.0,
+       "y": 0.0
+      }
+     ]
+    },
+    {
+     "name": "midway_7",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 42.0,
+       "y": 0.0
+      },
+      {
+       "x": 62.0,
+       "y": 0.0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,288 @@
+{
+ "version": "1.0",
+ "name": "ultimate",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "text_to_vec.py",
+  "from": "VMMenu vchars.c",
+  "text": "ULTIMATE"
+ },
+ "menu": {
+  "group": [
+   "ULTIMATE"
+  ],
+  "colour": "yellow",
+  "scale": 1.0,
+  "turn": 90,
+  "edge": 80,
+  "depth": 11
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "ultimate_0",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -172,
+       "y": 30
+      },
+      {
+       "x": -172,
+       "y": -30
+      },
+      {
+       "x": -142,
+       "y": -30
+      },
+      {
+       "x": -142,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_1",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -128,
+       "y": 30
+      },
+      {
+       "x": -128,
+       "y": -30
+      },
+      {
+       "x": -98,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -68,
+       "y": -30
+      },
+      {
+       "x": -68,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -82,
+       "y": 30
+      },
+      {
+       "x": -52,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -22,
+       "y": -30
+      },
+      {
+       "x": -22,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -38,
+       "y": 30
+      },
+      {
+       "x": -8,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_6",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -38,
+       "y": -30
+      },
+      {
+       "x": -8,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_7",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 8,
+       "y": -30
+      },
+      {
+       "x": 8,
+       "y": 30
+      },
+      {
+       "x": 22,
+       "y": 0
+      },
+      {
+       "x": 38,
+       "y": 30
+      },
+      {
+       "x": 38,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_8",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 52,
+       "y": -30
+      },
+      {
+       "x": 52,
+       "y": 0
+      },
+      {
+       "x": 68,
+       "y": 30
+      },
+      {
+       "x": 82,
+       "y": 0
+      },
+      {
+       "x": 82,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_9",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 52,
+       "y": 0
+      },
+      {
+       "x": 82,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "ultimate_10",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 112,
+       "y": -30
+      },
+      {
+       "x": 112,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_11",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 98,
+       "y": 30
+      },
+      {
+       "x": 128,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_12",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 172,
+       "y": -30
+      },
+      {
+       "x": 142,
+       "y": -30
+      },
+      {
+       "x": 142,
+       "y": 30
+      },
+      {
+       "x": 172,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "ultimate_13",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 142,
+       "y": 0
+      },
+      {
+       "x": 158,
+       "y": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

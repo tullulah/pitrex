@@ -1,0 +1,14 @@
+# The PiTrex's boot settings. The Pi's own firmware reads this and starts the bootstrap of its
+# model; the bootstrap reads piZero1/loader.pit or piZero2/loader.pit, the menu.
+[pi0]
+kernel=pitrex.img
+[pi02]
+kernel=pitrex7.img
+[all]
+# the PiTrex's pins: inputs, outputs, and no pull on RDY
+gpio=0-5,16-24,26-29=ip
+gpio=6-13,25=op
+gpio=24=np
+enable_uart=1
+core_freq=250
+force_turbo=1

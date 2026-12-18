@@ -1,0 +1,259 @@
+{
+ "version": "1.0",
+ "name": "tesoft",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "text_to_vec.py",
+  "from": "VMMenu vchars.c",
+  "text": "T&E SOFT"
+ },
+ "menu": {
+  "group": [
+   "T&E SOFT"
+  ],
+  "colour": "cyan",
+  "scale": 1.0,
+  "turn": 90,
+  "edge": 80,
+  "depth": 11
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "tesoft_0",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -158,
+       "y": -30
+      },
+      {
+       "x": -158,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "tesoft_1",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -172,
+       "y": 30
+      },
+      {
+       "x": -142,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "tesoft_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -98,
+       "y": -30
+      },
+      {
+       "x": -128,
+       "y": 15
+      },
+      {
+       "x": -112,
+       "y": 30
+      },
+      {
+       "x": -98,
+       "y": 15
+      },
+      {
+       "x": -128,
+       "y": -15
+      },
+      {
+       "x": -112,
+       "y": -30
+      },
+      {
+       "x": -98,
+       "y": -15
+      }
+     ]
+    },
+    {
+     "name": "tesoft_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -52,
+       "y": -30
+      },
+      {
+       "x": -82,
+       "y": -30
+      },
+      {
+       "x": -82,
+       "y": 30
+      },
+      {
+       "x": -52,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "tesoft_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -82,
+       "y": 0
+      },
+      {
+       "x": -68,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "tesoft_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 8,
+       "y": -30
+      },
+      {
+       "x": 38,
+       "y": -30
+      },
+      {
+       "x": 38,
+       "y": 0
+      },
+      {
+       "x": 8,
+       "y": 0
+      },
+      {
+       "x": 8,
+       "y": 30
+      },
+      {
+       "x": 38,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "tesoft_6",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 52,
+       "y": -30
+      },
+      {
+       "x": 82,
+       "y": -30
+      },
+      {
+       "x": 82,
+       "y": 30
+      },
+      {
+       "x": 52,
+       "y": 30
+      },
+      {
+       "x": 52,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "tesoft_7",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 98,
+       "y": -30
+      },
+      {
+       "x": 98,
+       "y": 30
+      },
+      {
+       "x": 128,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "tesoft_8",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 98,
+       "y": 0
+      },
+      {
+       "x": 112,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "tesoft_9",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 158,
+       "y": -30
+      },
+      {
+       "x": 158,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "tesoft_10",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 142,
+       "y": 30
+      },
+      {
+       "x": 172,
+       "y": 30
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

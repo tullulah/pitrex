@@ -1,0 +1,336 @@
+{
+ "version": "1.0",
+ "name": "pitrex",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "logos_to_vec.py",
+  "from": "pitrex-baremetal loader/icons.i, PiTrexHershey3d (front face)"
+ },
+ "menu": {
+  "group": [
+   "PITREX"
+  ],
+  "colour": "cyan",
+  "scale": 1.2,
+  "turn": 90,
+  "edge": 80,
+  "depth": 9
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "pitrex_0",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -60.0,
+       "y": -26.0
+      },
+      {
+       "x": -60.0,
+       "y": 7.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_1",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -60.0,
+       "y": 21.0
+      },
+      {
+       "x": -57.0,
+       "y": 24.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -60.0,
+       "y": 26.0
+      },
+      {
+       "x": -62.0,
+       "y": 24.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -101.0,
+       "y": -26.0
+      },
+      {
+       "x": -101.0,
+       "y": 24.0
+      },
+      {
+       "x": -79.0,
+       "y": 24.0
+      },
+      {
+       "x": -72.0,
+       "y": 21.0
+      },
+      {
+       "x": -70.0,
+       "y": 19.0
+      },
+      {
+       "x": -67.0,
+       "y": 14.0
+      },
+      {
+       "x": -67.0,
+       "y": 7.0
+      },
+      {
+       "x": -70.0,
+       "y": 2.0
+      },
+      {
+       "x": -72.0,
+       "y": 0.0
+      },
+      {
+       "x": -79.0,
+       "y": -2.0
+      },
+      {
+       "x": -101.0,
+       "y": -2.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -60.0,
+       "y": 21.0
+      },
+      {
+       "x": -62.0,
+       "y": 24.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -60.0,
+       "y": 26.0
+      },
+      {
+       "x": -57.0,
+       "y": 24.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_6",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -21.0,
+       "y": -26.0
+      },
+      {
+       "x": -21.0,
+       "y": 24.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_7",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -38.0,
+       "y": 24.0
+      },
+      {
+       "x": -4.0,
+       "y": 24.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_8",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 7.0,
+       "y": -26.0
+      },
+      {
+       "x": 7.0,
+       "y": 7.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_9",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 26.0,
+       "y": 7.0
+      },
+      {
+       "x": 19.0,
+       "y": 7.0
+      },
+      {
+       "x": 14.0,
+       "y": 4.0
+      },
+      {
+       "x": 9.0,
+       "y": 0.0
+      },
+      {
+       "x": 7.0,
+       "y": -7.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_10",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 33.0,
+       "y": -7.0
+      },
+      {
+       "x": 62.0,
+       "y": -7.0
+      },
+      {
+       "x": 62.0,
+       "y": -2.0
+      },
+      {
+       "x": 60.0,
+       "y": 2.0
+      },
+      {
+       "x": 57.0,
+       "y": 4.0
+      },
+      {
+       "x": 52.0,
+       "y": 7.0
+      },
+      {
+       "x": 45.0,
+       "y": 6.0
+      },
+      {
+       "x": 40.0,
+       "y": 3.0
+      },
+      {
+       "x": 36.0,
+       "y": 0.0
+      },
+      {
+       "x": 33.0,
+       "y": -7.0
+      },
+      {
+       "x": 33.0,
+       "y": -12.0
+      },
+      {
+       "x": 36.0,
+       "y": -19.0
+      },
+      {
+       "x": 40.0,
+       "y": -24.0
+      },
+      {
+       "x": 45.0,
+       "y": -26.0
+      },
+      {
+       "x": 52.0,
+       "y": -26.0
+      },
+      {
+       "x": 57.0,
+       "y": -24.0
+      },
+      {
+       "x": 62.0,
+       "y": -19.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_11",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 98.0,
+       "y": 7.0
+      },
+      {
+       "x": 72.0,
+       "y": -26.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_12",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 98.0,
+       "y": -26.0
+      },
+      {
+       "x": 72.0,
+       "y": 7.0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

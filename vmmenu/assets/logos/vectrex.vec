@@ -1,0 +1,254 @@
+{
+ "version": "1.0",
+ "name": "vectrex",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "text_to_vec.py",
+  "from": "VMMenu vchars.c",
+  "text": "VECTREX"
+ },
+ "menu": {
+  "group": [
+   "VECTREX"
+  ],
+  "colour": "white",
+  "scale": 1.0,
+  "turn": 90,
+  "edge": 80,
+  "depth": 11
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "vectrex_0",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -150,
+       "y": 30
+      },
+      {
+       "x": -135,
+       "y": -30
+      },
+      {
+       "x": -120,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "vectrex_1",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -75,
+       "y": -30
+      },
+      {
+       "x": -105,
+       "y": -30
+      },
+      {
+       "x": -105,
+       "y": 30
+      },
+      {
+       "x": -75,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "vectrex_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -105,
+       "y": 0
+      },
+      {
+       "x": -90,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "vectrex_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -30,
+       "y": -30
+      },
+      {
+       "x": -60,
+       "y": -30
+      },
+      {
+       "x": -60,
+       "y": 30
+      },
+      {
+       "x": -30,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "vectrex_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 0,
+       "y": -30
+      },
+      {
+       "x": 0,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "vectrex_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -15,
+       "y": 30
+      },
+      {
+       "x": 15,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "vectrex_6",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 30,
+       "y": -30
+      },
+      {
+       "x": 30,
+       "y": 30
+      },
+      {
+       "x": 60,
+       "y": 30
+      },
+      {
+       "x": 60,
+       "y": 0
+      },
+      {
+       "x": 30,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "vectrex_7",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 45,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "vectrex_8",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 105,
+       "y": -30
+      },
+      {
+       "x": 75,
+       "y": -30
+      },
+      {
+       "x": 75,
+       "y": 30
+      },
+      {
+       "x": 105,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "vectrex_9",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 75,
+       "y": 0
+      },
+      {
+       "x": 90,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "vectrex_10",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 120,
+       "y": 30
+      },
+      {
+       "x": 150,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "vectrex_11",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 120,
+       "y": -30
+      },
+      {
+       "x": 150,
+       "y": 30
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

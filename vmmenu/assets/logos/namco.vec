@@ -1,0 +1,176 @@
+{
+ "version": "1.0",
+ "name": "namco",
+ "canvas": {
+  "width": 512,
+  "height": 256,
+  "origin": "center"
+ },
+ "center_x": 0,
+ "center_y": 0,
+ "source": {
+  "tool": "text_to_vec.py",
+  "from": "VMMenu vchars.c",
+  "text": "NAMCO"
+ },
+ "menu": {
+  "group": [
+   "NAMCO"
+  ],
+  "colour": "yellow",
+  "scale": 1.0,
+  "turn": 90,
+  "edge": 80,
+  "depth": 11
+ },
+ "layers": [
+  {
+   "name": "default",
+   "visible": true,
+   "paths": [
+    {
+     "name": "namco_0",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -105,
+       "y": -30
+      },
+      {
+       "x": -105,
+       "y": 30
+      },
+      {
+       "x": -75,
+       "y": -30
+      },
+      {
+       "x": -75,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "namco_1",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -60,
+       "y": -30
+      },
+      {
+       "x": -60,
+       "y": 0
+      },
+      {
+       "x": -45,
+       "y": 30
+      },
+      {
+       "x": -30,
+       "y": 0
+      },
+      {
+       "x": -30,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "namco_2",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -60,
+       "y": 0
+      },
+      {
+       "x": -30,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "name": "namco_3",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": -15,
+       "y": -30
+      },
+      {
+       "x": -15,
+       "y": 30
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 15,
+       "y": 30
+      },
+      {
+       "x": 15,
+       "y": -30
+      }
+     ]
+    },
+    {
+     "name": "namco_4",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 60,
+       "y": -30
+      },
+      {
+       "x": 30,
+       "y": -30
+      },
+      {
+       "x": 30,
+       "y": 30
+      },
+      {
+       "x": 60,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "name": "namco_5",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 75,
+       "y": -30
+      },
+      {
+       "x": 105,
+       "y": -30
+      },
+      {
+       "x": 105,
+       "y": 30
+      },
+      {
+       "x": 75,
+       "y": 30
+      },
+      {
+       "x": 75,
+       "y": -30
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

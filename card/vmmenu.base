@@ -1,0 +1,6 @@
+# The menu's fixed entries:  group|title|parent|image[,parameter]
+# The games installed on the card (.uvp packages) are added by the menu itself.
+Settings|Calibration|calibra|calibra.img
+Settings|PiTrex settings (original programs)|visettings|visettings.img
+PiTrex|Internet Radio|radio|radio.img
+PiTrex|Podcasts|podcasts|podcasts.img

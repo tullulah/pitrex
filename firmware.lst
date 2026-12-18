@@ -1,0 +1,12 @@
+# sha256  place on the card  where it is published (by commit: the same bytes every time)
+69309823da13dc96b89e3d82b44f820e4f84efa79d207adad2c8784559794f03 bootcode.bin raspberrypi/firmware/1a0297bfbf7c970f657c11edc42b22a671170d18/boot/bootcode.bin
+14261ca72bf98404f906f77691e3c92dc86f739843799c03061831e106b285b0 start.elf raspberrypi/firmware/1a0297bfbf7c970f657c11edc42b22a671170d18/boot/start.elf
+89dfac175d7fef0729314b711ef09269875dfd27eccb98b2dd9bbaf8f6891c3e fixup.dat raspberrypi/firmware/1a0297bfbf7c970f657c11edc42b22a671170d18/boot/fixup.dat
+68b9bcc9855d91733cd44c21de4cb507c91b0d32d838c0696def5eb96c99e2de wifi/brcmfmac43430-sdio.bin RPi-Distro/firmware-nonfree/323b1ec6/debian/added-firmware/brcm/brcmfmac43436s-sdio.bin
+3376b9c9b32d16bf762e21c7fafb665365070ae240d092498d0d1987c22022aa wifi/brcmfmac43430-sdio.clm_blob RPi-Distro/firmware-nonfree/323b1ec6/debian/added-firmware/cypress/cyfmac43430-sdio.clm_blob
+fc3949a4c32f07c18308e7e145c7615be314158e7d714a80e04e4791f16495f9 wifi/brcmfmac43430-sdio.txt RPi-Distro/firmware-nonfree/323b1ec6/debian/added-firmware/brcm/brcmfmac43430-sdio.txt
+510a7dd1e056199b309425548ee0bd846993a1837ac7fa1e4d3e641f05a1327a wifi/brcmfmac43436-sdio.bin RPi-Distro/firmware-nonfree/be2ca149fd/debian/added-firmware/brcm/brcmfmac43436-sdio.bin
+fce7cbb62ffa6a5a65ca97b13f6fbf28d06c02d986c2072d65bf72164755fc34 wifi/brcmfmac43436-sdio.clm_blob RPi-Distro/firmware-nonfree/323b1ec6/debian/added-firmware/brcm/brcmfmac43436-sdio.clm_blob
+4cda90facd8844cff60d80b34b24ecbae76adb9a62508a109461b8bf42b478d1 wifi/brcmfmac43436-sdio.txt RPi-Distro/firmware-nonfree/323b1ec6/debian/added-firmware/brcm/brcmfmac43436-sdio.txt
+c096ad4a5c3f06ed7d69eba246bf89ada9acba64a5b6f51b1e9c12f99bb1e1a7 wifi/BCM43430A1.hcd RPi-Distro/bluez-firmware/924fde7d/debian/firmware/broadcom/BCM43430A1.hcd
+338c2c6631131f516bfc7e64ef0872bd0402e1f98ef9d0c900eef0c814d90a25 wifi/BCM43430B0.hcd RPi-Distro/bluez-firmware/924fde7d/debian/firmware/broadcom/BCM43430B0.hcd
