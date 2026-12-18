@@ -55,6 +55,6 @@ for emu in exact lineart vectorblade videoplayer audioplayer; do
     make -s -C "$d" BUILD_FOR=$board BASE_DIR="$MB" VECX_DIR="$base/" MAKE_IMAGE= SERIAL_TRANSFER= "${with[@]}" "$name.img" >"$d/build.log" 2>&1 \
       || { tail -20 "$d/build.log"; exit 1; }
     mkdir -p "$OUT/$board"; cp "$d/$name.img" "$OUT/$board/$name.img"
-    echo "$board/$name.img $(stat -f%z "$OUT/$board/$name.img")"
+    echo "$board/$name.img $(wc -c < "$OUT/$board/$name.img" | tr -d ' ')"
   done
 done

@@ -1,0 +1,48 @@
+# The card, built on every push and pull request: build/pitrex-card.zip, whose contents go on an
+# empty FAT32 card.
+name: card
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GCC: gcc-arm-none-eabi-10.3-2021.10
+  GCC_SHA256: 97dbb4f019ad1650b732faffcc881689cedc14e2b7ee863d390e0a41ef16c9a3
+jobs:
+  card:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: The compiler, kept between runs
+        id: gcc
+        uses: actions/cache@v4
+        with:
+          path: ~/gcc-arm
+          key: ${{ env.GCC }}-x86_64
+      - name: Download the compiler
+        if: steps.gcc.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o gcc.tar.bz2 "https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/$GCC-x86_64-linux.tar.bz2"
+          echo "$GCC_SHA256  gcc.tar.bz2" | sha256sum -c
+          mkdir -p ~/gcc-arm
+          tar xf gcc.tar.bz2 -C ~/gcc-arm --strip-components=1
+          rm gcc.tar.bz2
+      - name: Rust for both boards
+        working-directory: uvmc2-sdk
+        run: |
+          rustup toolchain install
+          rustup target add arm-unknown-linux-gnueabihf armv7-unknown-linux-gnueabihf
+      - name: Build
+        run: make zip PITREX_TOOLCHAIN="$HOME/gcc-arm/bin"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitrex-card
+          path: build/card/
+          include-hidden-files: true
+          if-no-files-found: error

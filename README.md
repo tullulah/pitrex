@@ -11,7 +11,9 @@ with no operating system.
 | `wifi/` | the radio's driver and the tools that send programs to the console over WiFi |
 | `radio/`, `podcasts/`, `netaudio/` | internet radio and podcasts, with TLS |
 | `calibra/`, `malban-settings/` | the two calibration screens: the SDK's and the original library's |
-| `malban_vecx/` | Malban's Vectrex emulators with the reset button, the WiFi and Bluetooth |
+| `vecx/` | the Vectrex emulator drawn with the uvmc2-sdk: what the menu plays cartridges with |
+| `malban_vecx/` | Malban's exact Vectrex emulators with the reset button, the WiFi and Bluetooth |
+| `cartridges/` | the original Vectrex cartridges, with permission ([README](cartridges/README.md)) |
 | `vi_on_sdk/` | the original library's drawing calls, answered by the uvmc2-sdk |
 | `card/`, `firmware.lst` | the card's own files, and where the Pi's firmware is downloaded from |
 | `uvmc2-sdk/` | submodule: the SDK everything is drawn with |
@@ -29,13 +31,15 @@ cd pitrex
 make PITREX_TOOLCHAIN=/path/to/gcc-arm-none-eabi-10.3/bin
 ```
 
-Copy what is inside `build/card/` to an empty FAT32 card. Built on macOS so far.
+Copy what is inside `build/card/` to an empty FAT32 card. `make zip` gives the same as one file,
+`build/pitrex-card.zip`. Built on macOS and on Ubuntu 24.04; `.github/workflows/card.yml` builds it
+on GitHub.
 
 - **WiFi:** save `config/wifi.cfg.example` as `config/wifi.cfg` on the card, with your network.
 - **Games:** put their `.uvp` packages at the card's top; the menu installs them when it starts.
-  There are no games or ROMs here.
-- **Vectrex cartridges:** the emulators are on the card; give each cartridge a line in
-  `vmmenu.base` (`group|title|parent|image,cartridge`).
+- **Vectrex cartridges:** the 31 original ones are on the card, in the menu under Vectrex, and under
+  Vectrex (exact) with Malban's emulator. For another, put it in `roms/vectrex/` and give it a line in
+  `vmmenu.base`: `Vectrex|Title|key|vecx_sdk.img,FILE.BIN`. There are no arcade ROMs here.
 - **Menu music and voice:** `menu.ym` and `pitrexSample.raw` at the card's top, if you have them.
 
 ## Send a program without moving the card
