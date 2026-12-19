@@ -29,6 +29,7 @@ NM=$(cd "$HERE/../netmon" && pwd)
 cp -R "$W/vectrexBase" "$W/vectrexBase_bt"
 cp "$HERE/radios.h" "$HERE/radios.c" "$W/vectrexBase_bt/"
 python3 -I "$HERE/radios.py" "$W/vectrexBase_bt"
+cp "$HERE/replay.h" "$W/vectrexBase_bt/"; python3 -I "$HERE/replay.py" "$W/vectrexBase_bt/vecx.c"
 WRAPS="-Wl,--wrap=returnToPiTrex -Wl,--wrap=disk_read -Wl,--wrap=disk_write -Wl,--wrap=disk_ioctl -Wl,--wrap=disk_initialize -Wl,--wrap=disk_status"
 PATHS="-Wl,--wrap=__fopen -Wl,--wrap=__chdir"
 arch_of() { case $1 in
