@@ -175,8 +175,10 @@ static void net_start_held(void) { kept()->net_started = 0; }
 void uvm2_pitrex_before_core1(void)
 {
     extern void uvm2_pitrex_tidy_card(void);    /* uvm2_sd_pitrex.c: one settings folder, the games' files in theirs */
+    extern int uvm2_pitrex_board_settings(void);
     kept_t *k = kept();
     uvm2_pitrex_tidy_card();
+    if (uvm2_pitrex_board_settings()) uvm2_config_load();   /* the card was in the other Pi: this one's calibration */
     if (k->greeted) return;
     k->greeted = 1;
     vmm_greeting();
