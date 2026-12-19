@@ -9,7 +9,7 @@ VMM_HERE  := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 VMM       := third_party/VMMenu
 UVM2_NAME  = vmmenu
 UVM2_SRCS  = src/vmm_uvm2.c \
-             src/vmm_music.c src/vmm_logo.c gen/pitrex_logo.c gen/side_logos.c \
+             src/vmm_music.c src/vmm_logo.c src/vmm_text.c gen/pitrex_logo.c gen/side_logos.c \
              gen/vmm_menu.c $(VMM)/VMMSrc/gamelist.c $(VMM)/VMMSrc/editlist.c \
              $(VMM)/VMMSrc/vchars.c $(VMM)/iniparser/iniparser.c $(VMM)/iniparser/dictionary.c
 # -Dlinux: the menu's "which host" switch; its Linux build is the one with a host layer of

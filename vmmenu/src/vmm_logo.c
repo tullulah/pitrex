@@ -15,6 +15,7 @@
 #include "vmmstddef.h"
 #include "VMM-SDL.h"
 #include "vmm_logo.h"
+#include "uvm2_draw.h"                   /* UVM2_VIEW_REF_WIN_*: the tube's shape */
 
 extern int  optz[];
 void showstars(void);                    /* vmmenu.c */
@@ -59,6 +60,58 @@ static const vmm_logo *logo_of(const char *group)
     return 0;
 }
 
+/* WHAT IS PAST THE TUBE'S EDGE IS NOT DRAWN. The opening's logo leaves by growing to some
+ * fifteen times the screen: drawn whole, a picture took 80 ms with the integrators far off the
+ * screen, and filled the SDK's list before its end. The layout is upright, its height the
+ * tube's; the tube is a little wider than the layout. */
+#define TUBE_Y          ((float)X_MAX)
+#define TUBE_X          (TUBE_Y * UVM2_VIEW_REF_WIN_X / UVM2_VIEW_REF_WIN_Y)
+#define CUT_DEPTH       5                /* a curve that crosses the edge: halved this often */
+
+static void line_in_tube(point a, point b, float at_x)
+{
+    a.x += at_x; b.x += at_x;
+    const float d[2] = { b.x - a.x, b.y - a.y }, from[2] = { a.x, a.y }, edge[2] = { TUBE_X, TUBE_Y };
+    float t0 = 0.0f, t1 = 1.0f;
+    for (int k = 0; k < 2; k++) {
+        if (d[k] == 0.0f) { if (fabsf(from[k]) > edge[k]) return; continue; }
+        const float u = (-edge[k] - from[k]) / d[k], v = (edge[k] - from[k]) / d[k];
+        t0 = fmaxf(t0, fminf(u, v));
+        t1 = fminf(t1, fmaxf(u, v));
+    }
+    if (t0 > t1) return;
+    drawvector((point){ a.x + d[0] * t0, a.y + d[1] * t0 }, (point){ a.x + d[0] * t1, a.y + d[1] * t1 }, 0, 0);
+}
+
+static point halfway(point a, point b) { return (point){ (a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f }; }
+
+/* One bezier, added to the path out[0..n) that goes to the tube; where it leaves the screen the
+ * path so far is drawn and a new one starts. Returns the new n. */
+#define CUT_MAX         769              /* vmm_draw_curve's most */
+static point s_cut[CUT_MAX];
+static int curve_in_tube(const point c[4], float at_x, int n, int depth)
+{
+    float x0 = c[0].x, x1 = x0, y0 = c[0].y, y1 = y0;
+    for (int i = 1; i < 4; i++) {
+        x0 = fminf(x0, c[i].x); x1 = fmaxf(x1, c[i].x);
+        y0 = fminf(y0, c[i].y); y1 = fmaxf(y1, c[i].y);
+    }
+    x0 += at_x; x1 += at_x;
+    const int out = x0 > TUBE_X || x1 < -TUBE_X || y0 > TUBE_Y || y1 < -TUBE_Y;
+    const int in  = x1 <= TUBE_X && x0 >= -TUBE_X && y1 <= TUBE_Y && y0 >= -TUBE_Y;
+    if (!in && !out && depth) {
+        const point ab = halfway(c[0], c[1]), bc = halfway(c[1], c[2]), cd = halfway(c[2], c[3]);
+        const point abc = halfway(ab, bc), bcd = halfway(bc, cd), mid = halfway(abc, bcd);
+        const point l[4] = { c[0], ab, abc, mid }, r[4] = { mid, bcd, cd, c[3] };
+        return curve_in_tube(r, at_x, curve_in_tube(l, at_x, n, depth - 1), depth - 1);
+    }
+    if (!in || n + 3 > CUT_MAX) { if (n > 1) vmm_draw_curve(s_cut, n, at_x, 0); n = 0; }
+    if (!in) return 0;
+    if (n == 0) s_cut[n++] = c[0];
+    s_cut[n++] = c[1]; s_cut[n++] = c[2]; s_cut[n++] = c[3];
+    return n;
+}
+
 /* A BEAM STROKE IN THE MAKING: beziers that follow one another, drawn as one when the path
  * turns a corner, or stops (stroke_end). Straight lines alone go out as the menu's lines. */
 #define STROKE_MAX 256
@@ -67,8 +120,11 @@ static int   s_stroke_n, s_stroke_curved;
 static void stroke_end(float at_x)
 {
     if (s_stroke_n > 1) {
-        if (s_stroke_curved) vmm_draw_curve(s_stroke, s_stroke_n, at_x, 0);
-        else for (int i = 0; i + 3 < s_stroke_n; i += 3) drawvector(s_stroke[i], s_stroke[i + 3], at_x, 0);
+        if (s_stroke_curved) {
+            int n = 0;
+            for (int i = 0; i + 3 < s_stroke_n; i += 3) n = curve_in_tube(&s_stroke[i], at_x, n, CUT_DEPTH);
+            if (n > 1) vmm_draw_curve(s_cut, n, at_x, 0);
+        } else for (int i = 0; i + 3 < s_stroke_n; i += 3) line_in_tube(s_stroke[i], s_stroke[i + 3], at_x);
     }
     s_stroke_n = s_stroke_curved = 0;
 }
@@ -102,15 +158,14 @@ static void draw_face(const vmm_logo *l, float z, float ax, float ay, float az, 
 
 static void draw_turned(int n, float ax, float ay, float az, float scale, int bright)
 {
-    const point at = { 0, 0 };
     const vmm_logo *l = logo_of("PITREX");
     setcolour(vcyan, bright);
     if (l) { draw_face(l, 0, ax, ay, az, scale); draw_face(l, LOGO_DEEP, ax, ay, az, scale); }
     for (int i = 0; i < n; i++) {
         const vmm_seg3d *s = &vmm_pitrex_logo[i];
         if (l && s->z0 == s->z1) continue;                /* a face's: drawn above */
-        drawvector(turned(s->x0, s->y0, s->z0, ax, ay, az, scale),
-                   turned(s->x1, s->y1, s->z1, ax, ay, az, scale), at.x, at.y);
+        line_in_tube(turned(s->x0, s->y0, s->z0, ax, ay, az, scale),
+                     turned(s->x1, s->y1, s->z1, ax, ay, az, scale), 0);
     }
 }
 
@@ -374,6 +429,13 @@ static void draw_visible(const vmm_logo *l, const point c[4], int curved, int wa
     }
 }
 
+/* 1: the logos with their edges and their far face. OFF: the first Zero works out a picture and
+ * draws it with one core, and all of it has to fit in 20 ms or the menu flickers. Measured there
+ * (2026-12-19): 21 to 46 ms in nine groups of twelve. With the SDK on a computer, both logos,
+ * whole and front only: Vectrex 12.7 and 2.8 ms of beam, Centuri 21.0 and 6.8, Atari 9.3 and 4.4;
+ * and the hidden lines are not worked out either. The front still turns, in perspective. */
+volatile int vmm_logo_solid;
+
 static void solid(const vmm_logo *l, float at_x, int turn, float spin_deg)
 {
     const float cs = cosf(spin_deg * DEG), sn = sinf(spin_deg * DEG);
@@ -401,6 +463,7 @@ static void solid(const vmm_logo *l, float at_x, int turn, float spin_deg)
         }
         stroke_end(at_x);
     }
+    if (!vmm_logo_solid) return;
     /* the edges between the faces, where the near face does not cover them */
     setcolour(l->colour, BRIGHT_SIDES);
     for (int p = 0; p < l->npaths; p++) {
@@ -439,16 +502,10 @@ void vmm_side_logos(const char *name, int ticks, int xmax)
         solid(l, (float)(xmax - l->edge), l->turn ? 270 : 0, spin);
         return;
     }
-    /* no logo for this group: its name, on its side, as VMMenu writes it (three copies,
-     * fainter each, offset — a shadow), turning the same way */
+    /* no logo for this group: its name, on its side, turning the same way. ONCE: VMMenu wrote it
+     * three times, fainter each, as a shadow, and that alone was 5 ms of the first Zero's 20. */
     const float width = cosf(spin * DEG);
     setcolour(vcyan, EDGE_BRI - 4);
     PrintString(up, -(xmax - 80), 0, 90, 14, width * 14, 90);
     PrintString(up, xmax - 80, 0, 270, 14, width * 14, 270);
-    setcolour(vcyan, EDGE_BRI - 8);
-    PrintString(up, -(xmax - 82), 2, 90, 14, width * 14, 90);
-    PrintString(up, xmax - 82, 2, 270, 14, width * 14, 270);
-    setcolour(vcyan, EDGE_BRI - 12);
-    PrintString(up, -(xmax - 84), 4, 90, 14, width * 14, 90);
-    PrintString(up, xmax - 84, 4, 270, 14, width * 14, 270);
 }

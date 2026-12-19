@@ -10,7 +10,8 @@
  "center_y": 0,
  "source": {
   "tool": "logos_to_vec.py",
-  "from": "pitrex-baremetal loader/icons.i, PiTrexHershey3d (front face)"
+  "from": "pitrex-baremetal loader/icons.i, PiTrexHershey3d (front face)",
+  "changed": "the e: two points of the tree's front face were a unit low (45,6 and 40,3), as in its back face; its lower half is a stroke of its own that ends short of the x, and it and the bar start inside the curve, not on its edge, where a stroke's first dot stuck out; the r's arm is drawn from the stem, and leaves it higher"
  },
  "menu": {
   "group": [
@@ -204,24 +205,24 @@
      "closed": false,
      "points": [
       {
-       "x": 26.0,
-       "y": 7.0
+       "x": 7.0,
+       "y": -4.0
+      },
+      {
+       "x": 9.0,
+       "y": 1.0
+      },
+      {
+       "x": 14.0,
+       "y": 5.0
       },
       {
        "x": 19.0,
        "y": 7.0
       },
       {
-       "x": 14.0,
-       "y": 4.0
-      },
-      {
-       "x": 9.0,
-       "y": 0.0
-      },
-      {
-       "x": 7.0,
-       "y": -7.0
+       "x": 26.0,
+       "y": 7.0
       }
      ]
     },
@@ -231,7 +232,7 @@
      "closed": false,
      "points": [
       {
-       "x": 33.0,
+       "x": 36.0,
        "y": -7.0
       },
       {
@@ -256,11 +257,11 @@
       },
       {
        "x": 45.0,
-       "y": 6.0
+       "y": 7.0
       },
       {
        "x": 40.0,
-       "y": 3.0
+       "y": 4.0
       },
       {
        "x": 36.0,
@@ -269,9 +270,20 @@
       {
        "x": 33.0,
        "y": -7.0
+      }
+     ]
+    },
+    {
+     "name": "pitrex_10b",
+     "intensity": 127,
+     "closed": false,
+     "points": [
+      {
+       "x": 35.0,
+       "y": -7.0
       },
       {
-       "x": 33.0,
+       "x": 34.0,
        "y": -12.0
       },
       {
@@ -287,16 +299,16 @@
        "y": -26.0
       },
       {
-       "x": 52.0,
+       "x": 50.0,
        "y": -26.0
       },
       {
-       "x": 57.0,
+       "x": 54.0,
        "y": -24.0
       },
       {
-       "x": 62.0,
-       "y": -19.0
+       "x": 57.0,
+       "y": -21.0
       }
      ]
     },
