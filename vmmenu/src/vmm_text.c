@@ -29,7 +29,17 @@
 typedef struct { signed char x0, y0, x1, y1; } stroke;
 typedef struct { signed char ready, n; stroke s[GLYPH_STROKES]; } glyph;
 static glyph s_glyph[GLYPHS];
-static float s_pen_x, s_pen_y;          /* where the last string ended */
+static float s_pen_x, s_pen_y;          /* where the last string of this picture ended */
+
+/* A picture starts: the pen at the far left, so that EVERY PICTURE WRITES THE SAME WAY ROUND.
+ * Kept from the picture before, a line alone on the screen (the screensaver's "PRESS ANY CONTROL
+ * FOR MENU") was written from the left in one and from the right in the next, and the beam, which
+ * is off by a little at the end of what it draws, showed it twice (2026-12-19). */
+void vmm_text_picture(void)
+{
+    s_pen_x = (float)X_MIN;
+    s_pen_y = 0.f;
+}
 
 /* How many names of a list show at once (gen_vmmenu.sh puts it where VMMenu had 8). A name of
  * ten letters is some 2 ms of the first Zero's 20, worked out and drawn. Atari, the

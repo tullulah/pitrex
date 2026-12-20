@@ -4,6 +4,8 @@ name: card
 on:
   push:
     branches: [main]
+    # a tag vX.Y.Z makes a release with the card's zip attached (the job `release` below)
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -39,10 +41,47 @@ jobs:
           rustup toolchain install
           rustup target add arm-unknown-linux-gnueabihf armv7-unknown-linux-gnueabihf
       - name: Build
-        run: make zip PITREX_TOOLCHAIN="$HOME/gcc-arm/bin"
+        # a tag is the version the menu shows under its list (vmmenu/Makefile)
+        run: make zip PITREX_TOOLCHAIN="$HOME/gcc-arm/bin" PITREX_VERSION="${{ github.ref_type == 'tag' && github.ref_name || '' }}"
       - uses: actions/upload-artifact@v4
         with:
           name: pitrex-card
           path: build/card/
           include-hidden-files: true
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: pitrex-card-zip
+          path: build/pitrex-card.zip
+          if-no-files-found: error
+
+  # THE RELEASE: built here, never on a desk, so that nothing of anyone's own card goes in it
+  # (card-extra/ is not in git: a WiFi password lives there).
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: card
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pitrex-card-zip
+      - name: What must be in it
+        run: |
+          unzip -l pitrex-card.zip > list.txt
+          for f in pitrex.img pitrex7.img vmmenu.cfg vmmenu.base piZero1/loader.pit piZero2/loader.pit \
+                   piZero1/netmon.bin piZero2/netmon.bin; do
+            grep -qE " $f\$" list.txt || { echo "missing: $f"; exit 1; }
+          done
+          if grep -qE " config/(wifi|bt)[^ ]*\.cfg\$" list.txt; then echo "a card's own settings got in"; exit 1; fi
+          ls -l pitrex-card.zip
+      - name: The release, with the zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="pitrex-card-${GITHUB_REF_NAME}.zip"
+          mv pitrex-card.zip "$name"
+          gh release create "$GITHUB_REF_NAME" "$name" -R "$GITHUB_REPOSITORY" --verify-tag \
+            --title "PiTrex card $GITHUB_REF_NAME" --notes "Unzip onto an empty FAT32 card: its contents at the card's top. Both boards, Pi Zero W and Pi Zero 2 W. WiFi: copy config/wifi.cfg.example to config/wifi.cfg with your network. Games: their .uvp packages at the card's top. How it is built: README.md."

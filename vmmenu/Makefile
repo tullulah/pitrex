@@ -52,6 +52,17 @@ GEN_LOGO := $(shell sh $(VMM_HERE)/gen_logo.sh $(PITREX_BM)/pitrex/loader/icons.
 ifneq ($(GEN_LOGO),ok)
 $(error vmmenu: the PiTrex logo is not in $(PITREX_BM)/pitrex/loader/icons.i as gen_logo.sh expects)
 endif
+# THE VERSION under the list (src/vmm_logo.c, vmm_version_mark): the card's release tag, given
+# by the release build (.github/workflows/card.yml), else what git says of this checkout
+# (a tag, or a commit, "-dirty" with changes not committed). In gen/vmm_version.h, rewritten only
+# when it changes, so that a new version rebuilds the one file that prints it.
+ifeq ($(strip $(PITREX_VERSION)),)
+PITREX_VERSION := $(shell git -C $(VMM_HERE) describe --tags --always --dirty 2>/dev/null)
+endif
+GEN_VERSION := $(shell sh $(VMM_HERE)/gen_version.sh '$(PITREX_VERSION)' gen/vmm_version.h)
+ifneq ($(GEN_VERSION),ok)
+$(error vmmenu: gen/vmm_version.h was not written)
+endif
 # resident: the card's bootstrap loads it at LOADER_START
 PITREX_LOADER = 1
 include $(UVMC2_SDK)/pitrex/pitrex.mk

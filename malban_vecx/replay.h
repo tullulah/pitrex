@@ -258,7 +258,7 @@ static void rp_between(void)
 	}
 	const uint32_t now = pace_now();
 	rp_ref = now;
-	rp_next += RP_PERIOD_E * pace.e;
+	rp_next += pace_cycles(RP_PERIOD_E);
 	if ((int32_t)(now - rp_next) > 0) rp_next = now;      /* (a picture longer than 20 ms: the next at once) */
 	const uint32_t took = (now - from) / pace.e;
 	enum { FORGET = 64 };
@@ -273,11 +273,11 @@ static void rp_service(void)
 	for (;;) {
 		const struct rp_cmd *c = &rp_play->c[rp_i];
 		const int there = rp_i < rp_play->n;
-		const uint32_t at = there ? rp_ref + c->gap * pace.e - early : rp_next;
+		const uint32_t at = there ? rp_ref + pace_cycles(c->gap) - early : rp_next;
 		int32_t left = (int32_t)(at - pace_now());
 		if (left > (int32_t)(RP_GUARD_E * pace.e)) return;
 		if (!there) { rp_between(); continue; }
-		if (c->gap * pace.e > early && left < -(int32_t)pace.e / 2) { rp_stat.late++; if ((uint32_t)-left > rp_stat.late_max) rp_stat.late_max = (uint32_t)-left; }
+		if (pace_cycles(c->gap) > early && left < -(int32_t)pace.e / 2) { rp_stat.late++; if ((uint32_t)-left > rp_stat.late_max) rp_stat.late_max = (uint32_t)-left; }
 		while (left > 0) left = (int32_t)(at - pace_now());
 		rp_out(c->reg, c->data);
 		rp_stat.writes++; rp_i++;
@@ -346,7 +346,10 @@ static void rp_timer(void) { if (rp_timers < RP_NO_RECAL) rp_timers++; else rp_f
 static void rp_step(uint32_t cycles)
 {
 	if (rp_leave) { rp_to_straight(); return; }
-	rp_due += cycles * pace.e;
+	static uint32_t part;
+	part += cycles * pace.e_q8;
+	rp_due += part >> 8;
+	part &= 0xFF;
 	for (;;) {
 		rp_service();
 		const int32_t ahead = (int32_t)(rp_due - pace_now());

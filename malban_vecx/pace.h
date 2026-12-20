@@ -28,16 +28,50 @@ enum { PACE_AHEAD_E = 1000 };
 enum { PACE_READ_E = 4 };
 
 /* what happened, to be read afterwards */
-struct pace { uint32_t e, write_min, write_max, write_pair, writes, slipped, dropped, late_max; } pace;
-static uint32_t pace_due;
+struct pace { uint32_t e, write_min, write_max, write_pair, writes, slipped, dropped, late_max, e_q8; } pace;
+static uint32_t pace_due, pace_part;      /* (and the 256ths of a cycle still owed to it) */
 
 /* (event counter 0, which counts cycles too: his library zeroes the cycle counter itself) */
 static inline uint32_t pace_now(void) { uint32_t t; CCNT0(t); return t; }
 
+/* `n` cycles of E in the board's. E is not a whole number of them (666.6), and what is lost adds
+ * up over a long wait: see pace_measure_e. */
+static inline uint32_t pace_cycles(uint32_t n) { return (uint32_t)(((uint64_t)n * pace.e_q8) >> 8); }
+
+/* HOW LONG E IS. Writes end to end take a whole number of E, but not always the same: every so
+ * often one misses its edge and takes one more. Their mean over a thousand was 669 on a Zero 2
+ * whose E is 666.6, and a wait of 130 E, the way back of a row of the BIOS's text, came out an E
+ * too long: the letters leant, and shook (Bedlam, 2026-12-19; 667 put in its place while it ran,
+ * straight and still; 668, leaning). So the E that went by are COUNTED, the late ones included:
+ * the shortest of a few short runs gives E well enough to tell how many there were in a longer
+ * one, and that one gives it better. */
+static uint32_t pace_run(uint32_t writes)
+{
+    vectrexwrite(0xD00E, 0);                                      /* from an edge... */
+    const uint32_t t = pace_now();
+    for (uint32_t i = 0; i < writes; i++) vectrexwrite(0xD00E, 0);
+    return pace_now() - t;                                        /* ...to another */
+}
+static void pace_measure_e(uint32_t nominal)
+{
+    enum { TRIES = 16, SHORT = 64, LONGER = 4, LONGEST = 1024 };
+    uint32_t least = ~0u;
+    for (int i = 0; i < TRIES; i++) { const uint32_t t = pace_run(SHORT); if (t < least) least = t; }
+    pace.write_pair = (least / SHORT + nominal / 2) / nominal;
+    if (!pace.write_pair) pace.write_pair = 1;
+    pace.e_q8 = (uint32_t)(((uint64_t)least << 8) / (SHORT * pace.write_pair));
+    for (uint32_t n = SHORT * LONGER; n <= LONGEST; n *= LONGER) {
+        const uint64_t t = (uint64_t)pace_run(n) << 8;
+        const uint32_t edges = (uint32_t)((t + pace.e_q8 / 2) / pace.e_q8);
+        pace.e_q8 = (uint32_t)(t / edges);
+    }
+    pace.e = (pace.e_q8 + 128) >> 8;
+}
+
 static void pace_measure(void)
 {
     /* interrupt enable with bit 7 at 0 and no other: a write that changes nothing */
-    enum { IER = 0xD00E, PAIRS = 1000, PHASES = 500, PHASE_STEP = 7 };
+    enum { IER = 0xD00E, PHASES = 500, PHASE_STEP = 7 };
 #if RASPPI == 1
     PMNC(1);                                 /* on, and both event counters counting cycles (nothing set them yet) */
 #else
@@ -46,13 +80,8 @@ static void pace_measure(void)
     asm volatile("mcr p15, 0, %0, c9, c12, 1" :: "r"(COUNTER_0));             /* PMCNTENSET */
     asm volatile("isb");
 #endif
-    uint32_t t = pace_now();
-    for (int i = 0; i < PAIRS; i++) vectrexwrite(IER, 0);
-    const uint32_t one = (pace_now() - t) / PAIRS;                /* end to end: a whole number of E */
-    const uint32_t nominal = ONE_WAIT_UNIT;
-    pace.write_pair = (one + nominal / 2) / nominal;
-    if (!pace.write_pair) pace.write_pair = 1;
-    pace.e = one / pace.write_pair;
+    uint32_t t;
+    pace_measure_e(ONE_WAIT_UNIT);
     pace.write_min = ~0u; pace.write_max = 0;
     for (int i = 0; i < PHASES; i++) {                            /* and from any moment of E */
         t = pace_now();
@@ -74,7 +103,9 @@ static inline void pace_instruction(uint32_t cycles)
         pace.dropped++;
         pace_due = pace_now();
     } else if (late > (int32_t)pace.late_max) pace.late_max = (uint32_t)late;
-    pace_due += cycles * pace.e;
+    pace_part += cycles * pace.e_q8;
+    pace_due += pace_part >> 8;
+    pace_part &= 0xFF;
 }
 static inline void pace_wait(uint32_t before)
 {

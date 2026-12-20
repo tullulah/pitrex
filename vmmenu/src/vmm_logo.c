@@ -16,6 +16,7 @@
 #include "VMM-SDL.h"
 #include "vmm_logo.h"
 #include "uvm2_draw.h"                   /* UVM2_VIEW_REF_WIN_*: the tube's shape */
+#include "../gen/vmm_version.h"         /* VMM_VERSION (the Makefile writes it) */
 
 extern int  optz[];
 void showstars(void);                    /* vmmenu.c */
@@ -489,8 +490,25 @@ static void solid(const vmm_logo *l, float at_x, int turn, float spin_deg)
     }
 }
 
+/* THE CARD'S VERSION, at the foot of the game list: which release a console runs, for a report
+ * or a question. Under the down arrow (y -330), dim, in the list's letters. */
+#define VERSION_Y      (-365)
+#define VERSION_SCALE  4
+#define VERSION_BRIGHT 12                 /* setcolour's 0..31 */
+void PrintString(char *, int, int, int, float, float, int);
+static void vmm_version_mark(void)
+{
+    char v[sizeof "PITREX " + sizeof VMM_VERSION];
+    int n = 0;
+    for (const char *s = "PITREX " VMM_VERSION; *s; s++) v[n++] = (char)(*s >= 'a' && *s <= 'z' ? *s - 32 : *s);
+    v[n] = 0;
+    setcolour(1, VERSION_BRIGHT);
+    PrintString(v, 0, VERSION_Y, 0, VERSION_SCALE, VERSION_SCALE, 0);
+}
+
 void vmm_side_logos(const char *name, int ticks, int xmax)
 {
+    vmm_version_mark();                   /* (called once a frame, and only by the list) */
     char up[64];
     int n = 0;
     for (; name[n] && n < (int)sizeof up - 1; n++) up[n] = (char)((name[n] >= 'a' && name[n] <= 'z') ? name[n] - 32 : name[n]);

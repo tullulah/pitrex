@@ -394,10 +394,12 @@ int netmon_launch(const char *path)
 }
 
 /* The frame is done: out it goes, and the controller is read for the next getkey. */
+void vmm_text_picture(void);                 /* vmm_text.c */
 int sendframe(void)
 {
     wifi_mark();
     v_WaitRecal();
+    vmm_text_picture();
     vmm_music_frame();
     netmon_poll();
     v_readButtons();
