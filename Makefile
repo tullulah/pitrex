@@ -40,8 +40,10 @@ card: bootstrap menu monitor programs emulators settings firmware
 	awk -F'|' '!/^[[:space:]]*(#|$$)/ && !seen[$$1]++ { g = ($$2 ~ /\(demo\)$$/) ? "Vectrex Demos" : "Vectrex"; \
 	  print g "|" $$2 "|" $$1 "|" ($$3 ? $$3 : "vectrexexact.img") "," $$1 }' \
 	  cartridges/titles.lst homebrew/titles.lst $(wildcard card-extra/cartridges.lst) >> $(CARD)/vmmenu.base
-	# Malban's Vectorblade: his emulator, and the cartridge it loads from vectrex/
-	mkdir -p $(CARD)/vectrex && cp vectorblade/VECTORBLADE.NIB $(CARD)/vectrex/
+	# Malban's Vectorblade: his emulator, and the cartridge it loads from "vectrex", which on this
+	# card is roms/vectrex/ (malban_vecx/paths.c: his chdir("vectrex") goes there when it exists);
+	# its high scores (VB_HS.SAV, VB_GS.SAV) are written beside it the first time it runs
+	cp vectorblade/VECTORBLADE.NIB $(CARD)/roms/vectrex/
 	echo "Vectrex|Vectorblade|vectorblade|vectorblade.img" >> $(CARD)/vmmenu.base
 	cp build/malban_vecx/zero1/*.img $(CARD)/piZero1/
 	cp build/malban_vecx/zero2/*.img malban-settings/build/visettings.img $(CARD)/games/

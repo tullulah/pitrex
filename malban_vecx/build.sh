@@ -23,6 +23,7 @@ cp -R "$MB/vectrexBase" "$W/vectrexBase"
 cp "$MB/Rules.mk" "$W/"            # the emulators include it as ../Rules.mk
 [ -n "$NOPATCH" ] || python3 -I "$HERE/reset.py" "$W/vectrexBase/main.c"
 [ -n "$NOPATCH" ] || python3 -I "$HERE/cart_ram.py" "$W/vectrexBase/vecx.c"
+[ -n "$NOPATCH" ] || python3 -I "$HERE/bank_t1.py" "$W/vectrexBase/e6522.c"
 [ -n "$NOPATCH" ] || { cp "$HERE/pace.h" "$W/vectrexBase/"; python3 -I "$HERE/pace.py" "$W/vectrexBase/vecx.c"; }
 SDK=$(cd "${UVMC2_SDK:-$HERE/../uvmc2-sdk}" && pwd)
 NM=$(cd "$HERE/../netmon" && pwd)
