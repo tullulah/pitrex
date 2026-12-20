@@ -34,7 +34,15 @@ card: bootstrap menu monitor programs emulators settings firmware
 	# the cartridges, played by Malban's exact emulator (malban_vecx/paths.c says where they go)
 	mkdir -p $(CARD)/roms/vectrex && cp -R cartridges/*.BIN cartridges/bios $(CARD)/roms/vectrex/
 	mkdir -p $(CARD)/gamedata/vecx && mv $(CARD)/vectrex.ini $(CARD)/gamedata/vecx/
-	awk -F'|' '{ print "Vectrex|" $$2 "|" $$1 "|" ($$3 ? $$3 : "vectrexexact.img") "," $$1 }' cartridges/titles.lst $(wildcard card-extra/cartridges.lst) >> $(CARD)/vmmenu.base
+	# and the homebrew and demos (homebrew/), the demos in a group of their own; a cartridge
+	# named twice (card-extra/ again) is listed once
+	cp -R homebrew/. $(CARD)/roms/vectrex/ && rm -f $(CARD)/roms/vectrex/titles.lst $(CARD)/roms/vectrex/README.md
+	awk -F'|' '!/^[[:space:]]*(#|$$)/ && !seen[$$1]++ { g = ($$2 ~ /\(demo\)$$/) ? "Vectrex Demos" : "Vectrex"; \
+	  print g "|" $$2 "|" $$1 "|" ($$3 ? $$3 : "vectrexexact.img") "," $$1 }' \
+	  cartridges/titles.lst homebrew/titles.lst $(wildcard card-extra/cartridges.lst) >> $(CARD)/vmmenu.base
+	# Malban's Vectorblade: his emulator, and the cartridge it loads from vectrex/
+	mkdir -p $(CARD)/vectrex && cp vectorblade/VECTORBLADE.NIB $(CARD)/vectrex/
+	echo "Vectrex|Vectorblade|vectorblade|vectorblade.img" >> $(CARD)/vmmenu.base
 	cp build/malban_vecx/zero1/*.img $(CARD)/piZero1/
 	cp build/malban_vecx/zero2/*.img malban-settings/build/visettings.img $(CARD)/games/
 	python3 music/menu_tune.py $(CARD)/menu.ym
