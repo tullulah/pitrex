@@ -72,7 +72,8 @@ jobs:
         run: |
           unzip -l pitrex-card.zip > list.txt
           for f in pitrex.img pitrex7.img vmmenu.cfg vmmenu.base piZero1/loader.pit piZero2/loader.pit \
-                   piZero1/netmon.bin piZero2/netmon.bin; do
+                   piZero1/netmon.bin piZero2/netmon.bin \
+                   menu.pcm badapple.uvp phosphor.uvp; do
             grep -qE " $f\$" list.txt || { echo "missing: $f"; exit 1; }
           done
           if grep -qE " config/(wifi|bt)[^ ]*\.cfg\$" list.txt; then echo "a card's own settings got in"; exit 1; fi
@@ -84,4 +85,4 @@ jobs:
           name="pitrex-card-${GITHUB_REF_NAME}.zip"
           mv pitrex-card.zip "$name"
           gh release create "$GITHUB_REF_NAME" "$name" -R "$GITHUB_REPOSITORY" --verify-tag \
-            --title "PiTrex card $GITHUB_REF_NAME" --notes "Unzip onto an empty FAT32 card: its contents at the card's top. Both boards, Pi Zero W and Pi Zero 2 W. WiFi: copy config/wifi.cfg.example to config/wifi.cfg with your network. Games: their .uvp packages at the card's top. How it is built: README.md."
+            --title "PiTrex card $GITHUB_REF_NAME" --notes "Unzip onto an empty FAT32 card: its contents at the card's top. Both boards, Pi Zero W and Pi Zero 2 W. WiFi: copy config/wifi.cfg.example to config/wifi.cfg with your network. Bad Apple and Phosphor come in Multimedia, installed by the menu the first time it starts. More games: their .uvp packages at the card's top. How it is built: README.md."
