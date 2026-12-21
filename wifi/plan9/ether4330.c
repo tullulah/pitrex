@@ -1039,6 +1039,11 @@ condense(uchar *buf, int n)
  * Try to find firmware file in /boot or in /sys/lib/firmware.
  * Throw an error if not found.
  */
+/* THE CHIP THAT ANSWERED, for the errors a person reads: on the PiTrex they go on the Vectrex's
+ * screen, about 20 letters wide. "can't find brcmfmac43430-sdio.txt" ran off it and did not
+ * say which chip had asked (a user's Zero 2 W, 2026-12-21). Set by fwload. */
+static int fw_chipid, fw_chiprev;
+
 static Chan*
 findfirmware(char *file)
 {
@@ -1065,7 +1070,10 @@ findfirmware(char *file)
 #ifndef __circle__
 		snprint(up->genbuf, sizeof up->genbuf, "can't find %s in /boot or /sys/lib/firmware", file);
 #else
-		snprint(up->genbuf, sizeof up->genbuf, "can't find %s", file);
+		/* "CHIP 43430/1 NO TXT" (19 letters): the chip, and which of its three files (bin,
+		 * txt, clm) is missing */
+		char *ext = strrchr(file, '.');
+		snprint(up->genbuf, sizeof up->genbuf, "chip %d/%d no %.3s", fw_chipid, fw_chiprev, ext ? ext + 1 : file);
 #endif
 		error(up->genbuf);
 	}
@@ -1206,12 +1214,17 @@ fwload(Ctlr *ctl)
 	uint i, n;
 
 	i = 0;
+	fw_chipid = ctl->chipid;
+	fw_chiprev = ctl->chiprev;
+	print("ether4330: the chip says %d/%d\n", ctl->chipid, ctl->chiprev);     /* (the card's radio.log) */
 	while(firmware[i].chipid != ctl->chipid ||
 		   firmware[i].chiprev != ctl->chiprev){
 		if(++i == nelem(firmware)){
 			print("ether4330: no firmware for chipid %x (%d) chiprev %d\n",
 				ctl->chipid, ctl->chipid, ctl->chiprev);
-			error("no firmware");
+			/* (on the screen: which chip, which nobody here has a file for) */
+			snprint(up->genbuf, sizeof up->genbuf, "chip %d/%d unknown", ctl->chipid, ctl->chiprev);
+			error(up->genbuf);
 		}
 	}
 	ctl->regufile = firmware[i].regufile;

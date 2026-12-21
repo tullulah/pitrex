@@ -321,7 +321,7 @@ void tsleep(Rendez *r, int (*cond)(void *), void *arg, unsigned msecs)
 void wakeup(Rendez *r) { USED(r); }     /* (a sleeper tests its condition at its next turn) */
 
 /* ── files ──────────────────────────────────────────────────────────────────────────── */
-#define NFILES 4
+#define NFILES 8                /* both chips' three files (netsvc.c, s_fw), with room: at 4 the 43430's .txt and .clm_blob were dropped in silence */
 static struct { const char *name; const uchar *data; ulong len; } s_file[NFILES];
 static int s_files;
 

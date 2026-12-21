@@ -633,6 +633,37 @@ __attribute__((weak)) int netmon_launch(const char *path)
     return 0;
 }
 
+#ifndef NETMON_GUEST
+/* THE CARD'S radio.log: what the monitor said, written by the menu each time WiFi or Bluetooth
+ * comes up or fails -- which chip answered, which files and patch it took, why it stopped. A
+ * user's board that does not connect sends this file (a Zero 2 W with the Zero W's chip,
+ * 2026-12-21, could only send a photo of a line cut by the screen's edge). Not from a game:
+ * a write to the card in the middle of one is the game's time. */
+#define RADIO_LOG      "radio.log"
+#define RADIO_LOG_MAX  8192u            /* the end of the ring: a start and its outcome fit */
+static void radio_log(const struct netmon_table *t)
+{
+    static uint32_t was_wifi = ~0u, was_bt = ~0u;
+    static char out[RADIO_LOG_MAX + 256];
+    const uint32_t w = t->state, b = t->bt_state;
+    const int wifi_now = w != was_wifi && (w == NETMON_UP || w == NETMON_FAILED);
+    const int bt_now = b != was_bt && (b == NETMON_BT_ON || b == NETMON_BT_FAILED);
+    was_wifi = w; was_bt = b;
+    if (!wifi_now && !bt_now) return;
+    int o = snprintf(out, 256, "board %s, wifi %s%s%.64s, bluetooth %s%s%.48s\n",
+#if defined(__ARM_ARCH) && __ARM_ARCH >= 7
+                     "Zero 2 W",
+#else
+                     "Zero W",
+#endif
+                     w == NETMON_UP ? "up" : w == NETMON_FAILED ? "FAILED" : "-", w == NETMON_FAILED ? ": " : "", w == NETMON_FAILED ? t->error : "",
+                     b == NETMON_BT_ON ? "on" : b == NETMON_BT_FAILED ? "FAILED" : "-", b == NETMON_BT_FAILED ? ": " : "", b == NETMON_BT_FAILED ? t->bt_status : "");
+    const uint32_t end = t->log_w, n = end < RADIO_LOG_MAX ? end : RADIO_LOG_MAX;
+    for (uint32_t i = end - n; i != end; i++) out[o++] = t->log[i & (NETMON_LOG_RING - 1u)];
+    uvm2_sd_write(RADIO_LOG, (const unsigned char *)out, (uint32_t)o);
+}
+#endif
+
 void netmon_poll(void)
 {
     struct netmon_table *t = NETMON;
@@ -668,6 +699,9 @@ void netmon_poll(void)
         memset(&c, 0, sizeof c);
         t->bt_newkey_ack = kn;
     }
+#ifndef NETMON_GUEST
+    radio_log(t);
+#endif
     if (t->req_n == t->ack_n) return;
     const uint32_t n = t->req_n, kind = t->req_kind, len = t->req_len;
     if (kind == NETMON_REQ_SAVE) {
