@@ -86,6 +86,11 @@ def main():
     save = None
     if "--save" in args:
         i = args.index("--save"); save = args[i + 1]; del args[i:i + 2]
+        # A path without "/" lands in games/ (uvm2_sd_pitrex.c, own_place), and the menu installs
+        # packages only from the card's root: a .uvp sent that way is "verified" and never installed.
+        if save.lower().endswith(".uvp") and not save.startswith("/"):
+            print("warning: %s goes to games/%s, where the menu does not install packages; "
+                  "use /%s for the card's root" % (save, save, save), file=sys.stderr)
     if len(args) != 2:
         sys.exit(__doc__)
     host, path = args
