@@ -54,6 +54,10 @@ DSTATUS __real_disk_status(BYTE drv);
 #define CORE2_MAILBOX_SET (*(volatile uint32_t *)(0x4000008Cu + 0x10u * 2u))    /* the Pi's start-up stub jumps to what is written here */
 #define CORE2_MAILBOX     (*(volatile uint32_t *)(0x400000CCu + 0x10u * 2u))
 enum { REJOIN_AFTER_US = 3000000, REJOIN_EVERY_US = 20000000 };
+/* a join that has not ended after this is taken as stuck, and started again (the console came
+ * up some mornings with WiFi at CONNECTING for good, or FAILED, and never tried again until it
+ * was asked by hand, 2026-12-21). A whole join, chip and DHCP, takes 3-6 s when it works. */
+enum { JOIN_STUCK_US = 45000000 };
 enum { CLOCK_ID_EMMC = 1, CLOCK_ID_UART = 2, CLOCK_ID_CORE = 4, PROGRAM_ADDR = 0x8000 };
 
 char netmon_client_error[64];
@@ -458,6 +462,7 @@ static void fill_bt(struct netmon_table *t)
     t->bt_controller = c.controller; t->bt_audio = c.audio;
 }
 
+static void radio_mark(void);   /* (radio.log, below) */
 int netmon_go(void)
 {
     struct netmon_table *t = NETMON;
@@ -465,6 +470,7 @@ int netmon_go(void)
     if (t->state != NETMON_IDLE) return 1;              /* already going */
     if (!fill_wifi(t)) return 0;
     if (t->order & NETMON_ORDER_BT) fill_bt(t);         /* (it starts again with the WiFi side) */
+    radio_mark();
     netmon_client_error[0] = 0;
     t->order = (t->order & NETMON_ORDER_BT) | NETMON_ORDER_WIFI;
     t->order_n++;
@@ -481,7 +487,7 @@ int netmon_bt(int on, int now)
     struct netmon_table *t = NETMON;
     if (!netmon_alive()) return fail("the monitor is not running");
     if (((t->order & NETMON_ORDER_BT) != 0) == (on != 0)) return 1;
-    if (on) fill_bt(t);
+    if (on) { fill_bt(t); radio_mark(); }
     /* With the WiFi side up, it goes all the way down and comes up again with the new
      * order: its driver wants the controller as the card's driver leaves it (found
      * 2026-12-07: started again in place, it stayed at CONNECTING). */
@@ -633,6 +639,17 @@ __attribute__((weak)) int netmon_launch(const char *path)
     return 0;
 }
 
+/* where the monitor's log stood when WiFi or Bluetooth was last started: radio.log begins there */
+static uint32_t s_radio_from, s_radio_mon_from;
+static int s_radio_marked;
+static void radio_mark(void)
+{
+    s_radio_from = NETMON->log_w;
+    /* (the monitor's own: published by a monitor that has started a side before; else from 0) */
+    s_radio_mon_from = NETMON->mon_ring_magic == NETMON_MON_RING_MAGIC ? *NETMON->mon_ring_w : 0;
+    s_radio_marked = 1;
+}
+
 #ifndef NETMON_GUEST
 /* THE CARD'S radio.log: what the monitor said, written by the menu each time WiFi or Bluetooth
  * comes up or fails -- which chip answered, which files and patch it took, why it stopped. A
@@ -640,11 +657,11 @@ __attribute__((weak)) int netmon_launch(const char *path)
  * 2026-12-21, could only send a photo of a line cut by the screen's edge). Not from a game:
  * a write to the card in the middle of one is the game's time. */
 #define RADIO_LOG      "radio.log"
-#define RADIO_LOG_MAX  8192u            /* the end of the ring: a start and its outcome fit */
+#define RADIO_LOG_MAX  8192u            /* each ring's part: a start and its outcome fit */
 static void radio_log(const struct netmon_table *t)
 {
     static uint32_t was_wifi = ~0u, was_bt = ~0u;
-    static char out[RADIO_LOG_MAX + 256];
+    static char out[2 * RADIO_LOG_MAX + 256];
     const uint32_t w = t->state, b = t->bt_state;
     const int wifi_now = w != was_wifi && (w == NETMON_UP || w == NETMON_FAILED);
     const int bt_now = b != was_bt && (b == NETMON_BT_ON || b == NETMON_BT_FAILED);
@@ -658,8 +675,27 @@ static void radio_log(const struct netmon_table *t)
 #endif
                      w == NETMON_UP ? "up" : w == NETMON_FAILED ? "FAILED" : "-", w == NETMON_FAILED ? ": " : "", w == NETMON_FAILED ? t->error : "",
                      b == NETMON_BT_ON ? "on" : b == NETMON_BT_FAILED ? "FAILED" : "-", b == NETMON_BT_FAILED ? ": " : "", b == NETMON_BT_FAILED ? t->bt_status : "");
-    const uint32_t end = t->log_w, n = end < RADIO_LOG_MAX ? end : RADIO_LOG_MAX;
-    for (uint32_t i = end - n; i != end; i++) out[o++] = t->log[i & (NETMON_LOG_RING - 1u)];
+    /* FROM THE START that came up or failed, not the ring's end: a network joined again after
+     * half an hour of radio left only the radio in the last 8 KB, and not the line that says
+     * which chip answered (a user's log, 2026-12-21). The disk's lines say nothing of the radio. */
+    /* the monitor's own first: the chip, the patch, why it stopped */
+    if (t->mon_ring_magic == NETMON_MON_RING_MAGIC && t->mon_ring && t->mon_ring_size) {
+        const uint32_t mend = *t->mon_ring_w, msz = t->mon_ring_size;
+        uint32_t m = s_radio_marked && mend - s_radio_mon_from <= msz ? s_radio_mon_from : mend - (mend < msz ? mend : msz);
+        if (mend - m > RADIO_LOG_MAX) m = mend - RADIO_LOG_MAX;
+        o += snprintf(out + o, 32, "-- the monitor --\n");
+        for (; m != mend && (uint32_t)o < RADIO_LOG_MAX + 128u; m++) out[o++] = t->mon_ring[m & (msz - 1u)];
+        o += snprintf(out + o, 32, "-- the menu --\n");
+    }
+    const uint32_t end = t->log_w;
+    uint32_t i = s_radio_marked && end - s_radio_from <= NETMON_LOG_RING ? s_radio_from : end - (end < RADIO_LOG_MAX ? end : RADIO_LOG_MAX);
+    int line = 1, keep = 1;
+    for (; i != end && (uint32_t)o < sizeof out - 1; i++) {
+        const char ch = t->log[i & (NETMON_LOG_RING - 1u)];
+        if (line) { keep = !(ch == 'd' && i + 5 != end && t->log[(i + 4) & (NETMON_LOG_RING - 1u)] == ':'); line = 0; }
+        if (keep) out[o++] = ch;
+        if (ch == '\n') line = 1;
+    }
     uvm2_sd_write(RADIO_LOG, (const unsigned char *)out, (uint32_t)o);
 }
 #endif
@@ -675,16 +711,24 @@ void netmon_poll(void)
          * here: the whole way down and up (as netmon_bt does, and for its reason), a few
          * seconds after the loss and then every REJOIN_EVERY_US until it is up. Bluetooth,
          * if on, goes down and comes back with it. */
-        static uint32_t seen, due_us;
-        static int first = 1, rejoin;
+        static uint32_t seen, due_us, starting_us;
+        static int first = 1, rejoin, starting;
         const uint32_t now = uvm2_now_us();
         if (first) { first = 0; seen = t->wifi_lost; }
         if (t->wifi_lost != seen) { seen = t->wifi_lost; rejoin = 1; due_us = now + REJOIN_AFTER_US; }
+        /* NOT ONLY A LOST NETWORK: a first join that failed, or that never ends, too */
+        if (t->state == NETMON_STARTING) { if (!starting) { starting = 1; starting_us = now; } }
+        else starting = 0;
+        const int stuck = starting && (uint32_t)(now - starting_us) > JOIN_STUCK_US;
+        if (!rejoin && (t->order & NETMON_ORDER_WIFI) && (t->state == NETMON_FAILED || stuck)) {
+            rejoin = 1; due_us = now + REJOIN_AFTER_US;
+        }
         if (rejoin) {
             if (t->state == NETMON_UP || !(t->order & NETMON_ORDER_WIFI)) rejoin = 0;       /* back, or no longer wanted */
-            else if (t->state == NETMON_FAILED && (int32_t)(now - due_us) >= 0) {
+            else if ((t->state == NETMON_FAILED || stuck) && (int32_t)(now - due_us) >= 0) {
                 netmon_stop();
                 netmon_go();
+                starting = 0;
                 due_us = uvm2_now_us() + REJOIN_EVERY_US;
             }
         }

@@ -1747,7 +1747,7 @@ void getsettings(void)
    optz[o_fontsize]  = iniparser_getint(ini,     "interface:fontsize", 6);
    if (optz[o_fontsize] < 4) optz[o_fontsize] = 4;
    if (optz[o_fontsize] > 7) optz[o_fontsize] = 7;
-   optz[o_borders]   = iniparser_getboolean(ini, "interface:borders", 1);
+   optz[o_borders]   = iniparser_getboolean(ini, "interface:borders", 0);   // (PiTrex: off on a new card, as the menu was shown before)
    optz[o_volume]    = iniparser_getint(ini,     "interface:volume", 64);
       
    strcpy(attractargs, iniparser_getstring(ini,  "interface:attractargs", "-attract -str 30"));

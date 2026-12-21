@@ -46,3 +46,11 @@ int netmon_keep_pass_len = -1;
  * wipe what it said just before (16384: netsvc.c's LOG_RING) */
 char     netmon_ring[16384];
 uint32_t netmon_ring_w, netmon_ring_r;
+/* where it is, in the table: the menu copies it into the card's radio.log (netmon.h) */
+void netmon_publish_ring(void)
+{
+    NETMON->mon_ring = netmon_ring;
+    NETMON->mon_ring_w = &netmon_ring_w;
+    NETMON->mon_ring_size = sizeof netmon_ring;
+    NETMON->mon_ring_magic = NETMON_MON_RING_MAGIC;
+}

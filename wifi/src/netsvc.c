@@ -232,6 +232,7 @@ static int read_card(void)
     memset(t->pass, 0, sizeof t->pass);
     t->pass_len = 0;
     if (t->country[0]) { s_cc[0] = t->country[0]; s_cc[1] = t->country[1]; }
+    { extern void netmon_publish_ring(void); netmon_publish_ring(); }     /* (radio.log: netmon.h) */
     for (unsigned i = 0; i < sizeof s_fw / sizeof s_fw[0]; i++) {
         const uint8_t *from; uint32_t len;
         if (i < FW_OWN) { from = t->file[i].data; len = t->file[i].len; }

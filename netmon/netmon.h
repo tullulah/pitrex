@@ -134,12 +134,20 @@ struct netmon_table {
     const uint8_t *bt_patch_alt;
     uint32_t bt_patch_alt_len;
     char     bt_patch_name[16], bt_patch_alt_name[16];
+    /* THE MONITOR'S OWN LOG (shim.c's netmon_ring: the chip's id, the Bluetooth ROM's name, the
+     * patch), which `log` above does not hold -- that one is core 0's. Published by the monitor
+     * each time a side starts, for the menu's radio.log; good while mon_ring_magic says so. */
+    uint32_t mon_ring_magic;
+    const char *mon_ring;
+    const volatile uint32_t *mon_ring_w;
+    uint32_t mon_ring_size;             /* a power of two */
     /* (a game's sound for the Bluetooth audio device has its own port, in the same 64 KB:
      * the SDK's uvm2_pitrex_sound.h, which a game's jack driver knows without knowing this) */
 };
 #define NETMON ((struct netmon_table *)NETMON_BASE)
 #define NETMON_WATCH_MAGIC 0x57415443u     /* "CTAW" */
 _Static_assert(sizeof(struct netmon_table) <= 0xA000, "the table runs into the sound port (0x0600A000)");
+#define NETMON_MON_RING_MAGIC 0x474E4952u  /* "RING" */
 #define NETMON_FILE_ALT_MAGIC 0x32574946u  /* "FIW2" */
 #define NETMON_PULSE_MAGIC 0x504C5345u     /* "ESLP": the spare words hold pulse() */
 #endif

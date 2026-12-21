@@ -1933,6 +1933,7 @@ void bt_worker(void *arg)
     int n;
     (void)arg;
     bt_report[0] = 0;
+    { extern void netmon_publish_ring(void); netmon_publish_ring(); }
 again:
     audio_port(0);
     status(NETMON_BT_STARTING, "RESET");
