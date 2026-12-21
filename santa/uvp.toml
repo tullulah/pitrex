@@ -1,0 +1,20 @@
+# The package (uvmc2-sdk/tools/uvp.py). PiTrex only: it needs the PiTrex's network (netmon), which
+# the UVMC2 does not have. Its files are the music and sounds tools/gen_audio.py makes; the route is
+# never packed (it is Google's data, fetched at run time and cached in gamedata/santa/route.bin).
+[package]
+id          = "santa"
+title       = "Santa Tracker"
+version     = "1.0"
+author      = "Daniel Ferrer"
+description = "Where is Santa? His route live on Christmas Eve, on a globe in vectors."
+menu        = "Multimedia"
+
+[needs]
+romsets = []
+
+[files]
+"gamedata/santa/MUSIC_TITLE.RAW"  = "build_audio/MUSIC_TITLE.RAW"
+"gamedata/santa/MUSIC_FLIGHT.RAW" = "build_audio/MUSIC_FLIGHT.RAW"
+"gamedata/santa/SFX_BELLS.RAW"    = "build_audio/SFX_BELLS.RAW"
+"gamedata/santa/SFX_TAKEOFF.RAW"  = "build_audio/SFX_TAKEOFF.RAW"
+"gamedata/santa/SFX_START.RAW"    = "build_audio/SFX_START.RAW"
