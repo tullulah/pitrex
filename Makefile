@@ -49,6 +49,9 @@ card: bootstrap menu monitor programs emulators settings firmware
 	cp build/malban_vecx/zero2/*.img malban-settings/build/visettings.img $(CARD)/games/
 	python3 music/menu_tune.py $(CARD)/menu.ym
 	cp card/pitrexSample.raw $(CARD)/
+	# the radio's stations as a file on the card, always (config/radio.cfg: edited there, no rebuild),
+	# the same list the radio is built with (radio/stations.cfg)
+	mkdir -p $(CARD)/config && cp radio/stations.cfg $(CARD)/config/radio.cfg
 	# your own files, if any (card-extra/, not in git): config/wifi.cfg, packages, cartridges in
 	# roms/vectrex/ with their lines for the menu in cartridges.lst, "FILE.BIN|Title"
 	[ ! -d card-extra ] || cp -R card-extra/. $(CARD)/
