@@ -51,13 +51,19 @@ static volatile int s_link_lost;
 struct netsvc_state netsvc;
 
 /* the chip's firmware by board: the Zero 2 W's 43436, the Zero W's 43430 rev 1 (wifiprobe) */
+/* ...and the other one's, which the driver asks for when the chip says it is that one (a
+ * Zero 2 W with a 43430 rev 1, 2026-12-21: netmon.h, file_alt). The board's own three first. */
 #if defined(__ARM_ARCH) && __ARM_ARCH >= 7
-#define FW_CHIP "brcmfmac43436-sdio"
+#define FW_CHIP     "brcmfmac43436-sdio"
+#define FW_CHIP_ALT "brcmfmac43430-sdio"
 #else
-#define FW_CHIP "brcmfmac43430-sdio"
+#define FW_CHIP     "brcmfmac43430-sdio"
+#define FW_CHIP_ALT "brcmfmac43436-sdio"
 #endif
+#define FW_OWN 3
 static struct { const char *name; uchar *data; ulong len; } s_fw[] = {
     { FW_CHIP ".bin", 0, 0 }, { FW_CHIP ".txt", 0, 0 }, { FW_CHIP ".clm_blob", 0, 0 },
+    { FW_CHIP_ALT ".bin", 0, 0 }, { FW_CHIP_ALT ".txt", 0, 0 }, { FW_CHIP_ALT ".clm_blob", 0, 0 },
 };
 static uchar  s_ssid[SSID_MAX + 1], s_pass[PASS_MAX];
 static int    s_ssid_len = -1, s_pass_len = -1;
@@ -227,11 +233,15 @@ static int read_card(void)
     t->pass_len = 0;
     if (t->country[0]) { s_cc[0] = t->country[0]; s_cc[1] = t->country[1]; }
     for (unsigned i = 0; i < sizeof s_fw / sizeof s_fw[0]; i++) {
-        if (!t->file[i].data || !t->file[i].len) return 0;
-        uchar *buf = malloc(t->file[i].len + 4u);       /* (this image's own heap) */
-        if (!buf) return 0;
-        memcpy(buf, t->file[i].data, t->file[i].len);
-        s_fw[i].data = buf; s_fw[i].len = t->file[i].len;
+        const uint8_t *from; uint32_t len;
+        if (i < FW_OWN) { from = t->file[i].data; len = t->file[i].len; }
+        else if (t->file_alt_magic == NETMON_FILE_ALT_MAGIC) { from = t->file_alt[i - FW_OWN].data; len = t->file_alt[i - FW_OWN].len; }
+        else continue;                                  /* (a program from before them: the board's own only) */
+        if (!from || !len) { if (i < FW_OWN) return 0; continue; }
+        uchar *buf = malloc(len + 4u);                  /* (this image's own heap) */
+        if (!buf) { if (i < FW_OWN) return 0; continue; }
+        memcpy(buf, from, len);
+        s_fw[i].data = buf; s_fw[i].len = len;
     }
     return 1;
 }
@@ -256,7 +266,7 @@ static int read_card(void)
         char path[64];
         snprintf(path, sizeof path, "wifi/%s", s_fw[i].name);
         memset(&f, 0, sizeof f);
-        if (!uvm2_sd_open(path, &f)) return 0;
+        if (!uvm2_sd_open(path, &f)) { if (i < FW_OWN) return 0; continue; }
         const uint32_t total = f.len;
         uchar *buf = malloc(total + 4u);
         uint32_t got = 0, k;
@@ -480,7 +490,7 @@ static void wifi_start(void)
 /* the chip's files handed to the driver, its WiFi half powered from nothing, its process begun */
 static void wifi_power_up(void)
 {
-    for (unsigned i = 0; i < sizeof s_fw / sizeof s_fw[0]; i++) p9_file_add(s_fw[i].name, s_fw[i].data, s_fw[i].len);
+    for (unsigned i = 0; i < sizeof s_fw / sizeof s_fw[0]; i++) if (s_fw[i].data) p9_file_add(s_fw[i].name, s_fw[i].data, s_fw[i].len);
     sdio_gpio_out(WL_ON_PIN, 0); p9_delay(50);
     sdio_gpio_out(WL_ON_PIN, 1); p9_delay(250);
     p9_spawn("wifi", worker, 0);
@@ -847,7 +857,7 @@ static int bring_up(int own_controller)
     p9_hooks.log = on_log;
     p9_hooks.stage = stage;
     p9_hooks.scan = on_scan;
-    for (unsigned i = 0; i < sizeof s_fw / sizeof s_fw[0]; i++) p9_file_add(s_fw[i].name, s_fw[i].data, s_fw[i].len);
+    for (unsigned i = 0; i < sizeof s_fw / sizeof s_fw[0]; i++) if (s_fw[i].data) p9_file_add(s_fw[i].name, s_fw[i].data, s_fw[i].len);
     /* the first Zero: always off and on, a program before may have left it half set up
      * (scan_main.c says when that was seen) */
 #if defined(__ARM_ARCH) && __ARM_ARCH >= 7

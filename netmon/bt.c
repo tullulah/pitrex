@@ -535,6 +535,7 @@ static int wait_change(const volatile int *flag, int while_it_is, unsigned ms)
     return 1;
 }
 
+static char s_rom_name[40];       /* what the chip's ROM calls itself: which patch it takes */
 static void identity(const char *when)
 {
     uint8_t r[255];
@@ -542,7 +543,10 @@ static void identity(const char *when)
     if (n >= 9) say("bt: %s: HCI version %u revision %04x, LMP version %u subversion %04x, manufacturer %04x", when,
                     r[1], r[2] | r[3] << 8, r[4], r[7] | r[8] << 8, r[5] | r[6] << 8);
     n = command(OP_READ_LOCAL_NAME, 0, 0, r, sizeof r, 1000);
-    if (n >= 2) { r[n < 250 ? n : 249] = 0; say("bt: %s: name \"%s\"", when, (const char *)r + 1); }
+    if (n >= 2) {
+        r[n < 250 ? n : 249] = 0; say("bt: %s: name \"%s\"", when, (const char *)r + 1);
+        if (when[0] == 'r') { strncpy(s_rom_name, (const char *)r + 1, sizeof s_rom_name - 1); s_rom_name[sizeof s_rom_name - 1] = 0; }
+    }
 }
 
 /* The patch file's commands, in order. 1 if the chip took them all. */
@@ -1970,13 +1974,22 @@ again:
     n = command(OP_READ_BD_ADDR, 0, 0, r, sizeof r, 1000);
     if (n >= 7) say("bt: address %02x:%02x:%02x:%02x:%02x:%02x", r[6], r[5], r[4], r[3], r[2], r[1]);
     identity("rom");
-    if (!NETMON->bt_patch || !NETMON->bt_patch_len) { say("bt: no patch file given"); status(NETMON_BT_FAILED, "NO PATCH FILE IN WIFI/"); return; }
+    /* THE PATCH FOR THIS CHIP: the board's own, or the other one's when the ROM says it is that
+     * one (a Zero 2 W with the Zero W's chip, 2026-12-21: netmon.h) */
+    const uint8_t *pd = NETMON->bt_patch;
+    uint32_t pl = NETMON->bt_patch_len;
+    if (NETMON->file_alt_magic == NETMON_FILE_ALT_MAGIC && NETMON->bt_patch_alt && NETMON->bt_patch_alt_len
+        && NETMON->bt_patch_alt_name[0] && strstr(s_rom_name, NETMON->bt_patch_alt_name)) {
+        pd = NETMON->bt_patch_alt; pl = NETMON->bt_patch_alt_len;
+        say("bt: the chip is %s: its own patch, not the board's", NETMON->bt_patch_alt_name);
+    }
+    if (!pd || !pl) { say("bt: no patch file given"); status(NETMON_BT_FAILED, "NO PATCH FILE IN WIFI/"); return; }
     status(NETMON_BT_STARTING, "PATCH");
     {
-        const uint32_t len = NETMON->bt_patch_len;
+        const uint32_t len = pl;
         uint8_t *copy = malloc(len);                    /* (core 0's memory is the next program's) */
         if (!copy) return;
-        memcpy(copy, NETMON->bt_patch, len);
+        memcpy(copy, pd, len);
         const int ok = patch(copy, len);
         free(copy);
         if (!ok) { status(NETMON_BT_FAILED, "THE PATCH DID NOT LOAD"); return; }

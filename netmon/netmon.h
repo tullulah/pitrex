@@ -121,11 +121,25 @@ struct netmon_table {
      * 6 sp_usr, 7 period, 8.. a ring of the last 64 PCs. */
     volatile uint32_t watch_magic;      /* NETMON_WATCH_MAGIC while watch_addr is good */
     volatile uint32_t watch_addr;
+    /* THE OTHER CHIP'S FILES. One board model comes with more than one chip: a Zero 2 W whose
+     * chip says it is a 43430 rev 1 asked for brcmfmac43430-sdio.bin, which only the Zero W's
+     * menu handed over ("can't find", a user's board, 2026-12-21). The driver names the file
+     * by what the chip says (ether4330.c, firmware[]), so both sets go, the board's own in
+     * file[] and the other here, good while file_alt_magic is NETMON_FILE_ALT_MAGIC. */
+    uint32_t file_alt_magic;
+    struct { const uint8_t *data; uint32_t len; } file_alt[NETMON_FILES];
+    /* ...and the Bluetooth half's patch for each: the chip's ROM says its name (BCM43430A1 on
+     * the 43430 rev 1, BCM43430B0 on the 43436) and the patch named so is sent. Good under the
+     * same magic; a program from before them gives bt_patch alone. */
+    const uint8_t *bt_patch_alt;
+    uint32_t bt_patch_alt_len;
+    char     bt_patch_name[16], bt_patch_alt_name[16];
     /* (a game's sound for the Bluetooth audio device has its own port, in the same 64 KB:
      * the SDK's uvm2_pitrex_sound.h, which a game's jack driver knows without knowing this) */
 };
 #define NETMON ((struct netmon_table *)NETMON_BASE)
 #define NETMON_WATCH_MAGIC 0x57415443u     /* "CTAW" */
 _Static_assert(sizeof(struct netmon_table) <= 0xA000, "the table runs into the sound port (0x0600A000)");
+#define NETMON_FILE_ALT_MAGIC 0x32574946u  /* "FIW2" */
 #define NETMON_PULSE_MAGIC 0x504C5345u     /* "ESLP": the spare words hold pulse() */
 #endif

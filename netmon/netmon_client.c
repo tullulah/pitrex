@@ -34,10 +34,14 @@ DSTATUS __real_disk_status(BYTE drv);
  * the Zero W's 43430 rev 1 (BCM43430A1); the name the chip gives itself, bt.c */
 #if defined(__ARM_ARCH) && __ARM_ARCH >= 7
 #define WIFI_FW       "wifi/brcmfmac43436-sdio"
-#define BT_PATCH_FILE "wifi/BCM43430B0.hcd"
+#define WIFI_FW_ALT   "wifi/brcmfmac43430-sdio"   /* (a Zero 2 W with the other chip: netmon.h, file_alt) */
+#define BT_PATCH_NAME "BCM43430B0"
+#define BT_PATCH_ALT  "BCM43430A1"
 #else
 #define WIFI_FW       "wifi/brcmfmac43430-sdio"
-#define BT_PATCH_FILE "wifi/BCM43430A1.hcd"
+#define WIFI_FW_ALT   "wifi/brcmfmac43436-sdio"
+#define BT_PATCH_NAME "BCM43430A1"
+#define BT_PATCH_ALT  "BCM43430B0"
 #endif
 /* a pairing's key belongs to the two devices that made it: one card used in both boards keeps
  * each board's own, or pairing on one would undo the other's */
@@ -260,14 +264,18 @@ int netmon_set_autoconnect(int on)
  * network's name and password, and the card off the controller the radio takes. */
 static int fill_wifi(struct netmon_table *t)
 {
-    static const char *const names[NETMON_FILES] = { WIFI_FW ".bin", WIFI_FW ".txt", WIFI_FW ".clm_blob" };
-    static uint8_t *files[NETMON_FILES];
-    static uint32_t lens[NETMON_FILES];
+    static const char *const names[2 * NETMON_FILES] = { WIFI_FW ".bin", WIFI_FW ".txt", WIFI_FW ".clm_blob",
+                                                         WIFI_FW_ALT ".bin", WIFI_FW_ALT ".txt", WIFI_FW_ALT ".clm_blob" };
+    static uint8_t *files[2 * NETMON_FILES];
+    static uint32_t lens[2 * NETMON_FILES];
     static char text[CFG_MAX + 1];
-    for (int i = 0; i < NETMON_FILES; i++) {
+    for (int i = 0; i < 2 * NETMON_FILES; i++) {
         if (files[i]) continue;
         uvm2_sd_file f = {0};
-        if (!uvm2_sd_open(names[i], &f)) return fail("the chip's files are not in wifi/");
+        if (!uvm2_sd_open(names[i], &f)) {
+            if (i >= NETMON_FILES) continue;            /* (the other chip's: only if the card has them) */
+            return fail("the chip's files are not in wifi/");
+        }
         uint8_t *buf = malloc(f.len + 4u);
         uint32_t got = 0, k;
         while (buf && got < f.len && (k = uvm2_sd_next(&f, buf + got, f.len - got)) != 0) got += k;
@@ -285,6 +293,8 @@ static int fill_wifi(struct netmon_table *t)
     t->ssid_len = (uint32_t)sl;
     t->pass_len = pl > 0 ? (uint32_t)pl : 0;
     for (int i = 0; i < NETMON_FILES; i++) { t->file[i].data = files[i]; t->file[i].len = lens[i]; }
+    for (int i = 0; i < NETMON_FILES; i++) { t->file_alt[i].data = files[NETMON_FILES + i]; t->file_alt[i].len = files[NETMON_FILES + i] ? lens[NETMON_FILES + i] : 0; }
+    t->file_alt_magic = NETMON_FILE_ALT_MAGIC;
     const int32_t hz = lib_bcm2835_vc_get_clock_rate(CLOCK_ID_EMMC);
     t->emmc_hz = hz > 0 ? (uint32_t)hz : 100000000u;
     /* the card off the controller the radio is about to take */
@@ -421,18 +431,25 @@ int netmon_bt_config_write(const struct netmon_bt_config *c)
 /* What the Bluetooth side needs in the table: its patch file, its port's clock, the picks. */
 static void fill_bt(struct netmon_table *t)
 {
-    static uint8_t *patch;
-    static uint32_t patch_len;
+    static uint8_t *patch[2];
+    static uint32_t patch_len[2];
+    static const char *const names[2] = { "wifi/" BT_PATCH_NAME ".hcd", "wifi/" BT_PATCH_ALT ".hcd" };
     struct netmon_bt_config c;
-    uvm2_sd_file f = {0};
-    if (!patch && uvm2_sd_open(BT_PATCH_FILE, &f)) {
+    for (int i = 0; i < 2; i++) {
+        uvm2_sd_file f = {0};
+        if (patch[i] || !uvm2_sd_open(names[i], &f)) continue;
         uint8_t *buf = malloc(f.len + 4u);
         uint32_t got = 0, k;
         while (buf && got < f.len && (k = uvm2_sd_next(&f, buf + got, f.len - got)) != 0) got += k;
         uvm2_sd_close(&f);
-        if (buf && got == f.len) { patch = buf; patch_len = got; } else free(buf);
+        if (buf && got == f.len) { patch[i] = buf; patch_len[i] = got; } else free(buf);
     }
-    t->bt_patch = patch; t->bt_patch_len = patch_len;
+    t->bt_patch = patch[0]; t->bt_patch_len = patch_len[0];
+    /* the other chip's (netmon.h): good under file_alt's magic, which fill_wifi sets */
+    t->bt_patch_alt = patch[1]; t->bt_patch_alt_len = patch[1] ? patch_len[1] : 0;
+    memset(t->bt_patch_name, 0, sizeof t->bt_patch_name); memset(t->bt_patch_alt_name, 0, sizeof t->bt_patch_alt_name);
+    strncpy(t->bt_patch_name, BT_PATCH_NAME, sizeof t->bt_patch_name - 1);
+    strncpy(t->bt_patch_alt_name, BT_PATCH_ALT, sizeof t->bt_patch_alt_name - 1);
     const int32_t uhz = lib_bcm2835_vc_get_clock_rate(CLOCK_ID_UART);
     t->uart_hz = uhz > 0 ? (uint32_t)uhz : 0u;
     const int32_t chz = lib_bcm2835_vc_get_clock_rate(CLOCK_ID_CORE);
