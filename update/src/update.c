@@ -410,7 +410,13 @@ int main(void)
         }
         case S_INSTALLING: {
             const int r = install_step();
-            if (r == 2) { netlog("update: %lu files written, %s", (unsigned long)s_files, s_info.version); s_state = S_DONE; }
+            if (r == 2) {
+                netlog("update: %lu files written, %s", (unsigned long)s_files, s_info.version);
+                /* the menu waiting in memory is the old one: this mark makes it ask for the power
+                 * to be switched off and on (vmmenu/src/vmm_uvm2.c, update_pending) */
+                uvm2_sd_write("/update.pending", (const unsigned char *)s_info.version, (uint32_t)strlen(s_info.version));
+                s_state = S_DONE;
+            }
             break;
         }
         case S_DONE:

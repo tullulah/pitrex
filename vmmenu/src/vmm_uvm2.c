@@ -38,6 +38,7 @@
 #include "vmm_music.h"
 #include "vmm_logo.h"
 #include "uvm2_sd.h"
+#include "../gen/vmm_version.h"         /* VMM_VERSION: what an update is compared with */
 #include "netmon_client.h"
 #include "uvm2_pitrex_pad.h"
 static int bt_pad_in(void) { return UVM2_PITREX_PAD->magic == UVM2_PITREX_PAD_MAGIC && UVM2_PITREX_PAD->on == 1; }
@@ -669,10 +670,32 @@ static void write_list(void)
     free(base);
 }
 
+/* AN UPDATE WAITING FOR THE POWER (Settings > Update, update/src/update.c): it writes the
+ * version it put on the card into UPDATE_MARK. This menu is resident, so coming back from the
+ * update is still the OLD one: it says so and goes no further, until the console is switched off
+ * and on. The new one, started from the card, finds its own version there and removes the mark. */
+#define UPDATE_MARK "/update.pending"
+static void screen(const char *head, const char *const *lines, int n, int cursor, const char *foot);
+static void update_pending(void)
+{
+    char v[64];
+    const uint32_t n = uvm2_sd_read(UPDATE_MARK, (unsigned char *)v, sizeof v - 1);
+    if (!n) return;
+    v[n] = 0;
+    for (char *e = v + strlen(v); e > v && (e[-1] == '\n' || e[-1] == '\r' || e[-1] == ' '); ) *--e = 0;
+    if (strcmp(v, VMM_VERSION) == 0 || !v[0]) { uvm2_sd_remove(UPDATE_MARK); return; }
+    char now[96];
+    snprintf(now, sizeof now, "%s IS ON THE CARD", v);
+    for (char *c = now; *c; c++) if (*c >= 'a' && *c <= 'z') *c = (char)(*c - 32);
+    const char *lines[3] = { now, "SWITCH THE CONSOLE", "OFF AND ON" };
+    for (;;) screen("UPDATE INSTALLED", lines, 3, -1, "");
+}
+
 m_node *__real_createlist(void);
 m_node *__wrap_createlist(void)
 {
     char failed[64];
+    update_pending();
     uvm2_redraw_keep(1);          /* the screen stays lit through the card's waits, on one core */
     uvm2_uvp_install_pending(progress, failed, sizeof failed);
     uvm2_redraw_keep(0);
