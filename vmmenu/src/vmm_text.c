@@ -43,8 +43,9 @@ void vmm_text_picture(void)
 
 /* How many names of a list show at once (gen_vmmenu.sh puts it where VMMenu had 8). A name of
  * ten letters is some 2 ms of the first Zero's 20, worked out and drawn. Atari, the
- * fullest group, gives 46 pictures a second with six names and 50 with five (2026-12-19). */
-volatile int vmm_list_rows = 5;
+ * fullest group, gave 46 pictures a second with six names and 50 with five (2026-12-19); ten
+ * flickered a little on the console, and eight was asked for (2026-12-22). */
+volatile int vmm_list_rows = 8;
 
 extern int optz[];
 

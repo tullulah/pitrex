@@ -8,7 +8,8 @@
 # drew the flat system logos beside the list replaced by one call to vmm_side_logos
 # (vmm_logo.c: the same logos, from .vec files, extruded and turning in 3D); PrintString() renamed
 # away for vmm_text.c's, which takes less working out; and the eight names a list shows at once
-# made vmm_list_rows (vmm_text.c), with the two places where it scrolls following. A link wrap does
+# made vmm_list_rows (vmm_text.c), with the two places where it scrolls following, and its down
+# arrow where the row after the last would be (at -330 it sat on the card's version). A link wrap does
 # not do any of it: the calls are in the same file. Prints "ok"; refuses, printing nothing, if
 # IN does not have each of these exactly once as expected.
 in=$1; out=$2
@@ -27,6 +28,7 @@ LOGOS_TO='// Now print the games list menu'
 [ "$(grep -c 'gamenumtemp<(totgames-8)' "$in")" = 1 ] || exit 1
 [ "$(grep -c 'gamenumtemp>5' "$in")" = 1 ] || exit 1
 [ "$(grep -c 'totgames-3' "$in")" = 3 ] || exit 1
+[ "$(grep -c 'PrintString(">", 0, -330, 270' "$in")" = 1 ] || exit 1
 mkdir -p "$(dirname "$out")"
 sed -e 's/^#include "editlist.h"$/&\
 extern volatile int vmm_list_rows;/' \
@@ -37,7 +39,8 @@ extern volatile int vmm_list_rows;/' \
     -e 's/^void drawshape(vObject shape)$/void vmm_lines_drawshape(vObject shape)/' \
     -e 's/^void PrintString(char \*text/void vmm_upstream_PrintString(char *text/' \
     -e 's/totgames>8/totgames>vmm_list_rows/; s/printed<8/printed<vmm_list_rows/' \
-    -e 's/totgames-8/totgames-vmm_list_rows/; s/gamenumtemp>5/gamenumtemp>vmm_list_rows-2/; s/totgames-3/totgames-2/g' "$in" |
+    -e 's/totgames-8/totgames-vmm_list_rows/; s/gamenumtemp>5/gamenumtemp>vmm_list_rows-2/; s/totgames-3/totgames-2/g' \
+    -e 's/PrintString(">", 0, -330, 270/PrintString(">", 0, 150 - 35 * vmm_list_rows, 270/' "$in" |
 awk -v from='/*** Print manufacturer logos at side of screen ***/' -v to="$LOGOS_TO" '
     index($0, from) { print "         vmm_side_logos(vectorgames->name, ticks, xmax);   /* gen_vmmenu.sh: src/vmm_logo.c */"; skip = 1; next }
     index($0, to)   { skip = 0 }

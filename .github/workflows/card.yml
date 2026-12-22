@@ -92,7 +92,8 @@ jobs:
           unzip -l pitrex-card.zip > list.txt
           for f in pitrex.img pitrex7.img vmmenu.cfg vmmenu.base piZero1/loader.pit piZero2/loader.pit \
                    piZero1/netmon.bin piZero2/netmon.bin \
-                   menu.pcm badapple.uvp phosphor.uvp; do
+                   menu.pcm games/badapple.img piZero1/badapple.img .uvp/badapple.toml \
+                   games/phosphor.img piZero1/phosphor.img .uvp/phosphor.toml; do
             grep -qE " $f\$" list.txt || { echo "missing: $f"; exit 1; }
           done
           if grep -qE " config/(wifi|bt)[^ ]*\.cfg\$" list.txt; then echo "a card's own settings got in"; exit 1; fi
@@ -125,4 +126,4 @@ jobs:
           mv pitrex-card.zip "$name"
           mv pitrex-elf.zip "$elf"
           gh release create "$GITHUB_REF_NAME" "$name" "$elf" "pitrex-system-${GITHUB_REF_NAME}.zip" update.txt -R "$GITHUB_REPOSITORY" --verify-tag \
-            --title "PiTrex card $GITHUB_REF_NAME" --notes "Unzip onto an empty FAT32 card: its contents at the card's top. Both boards, Pi Zero W and Pi Zero 2 W. WiFi: copy config/wifi.cfg.example to config/wifi.cfg with your network. Bad Apple and Phosphor come in Multimedia, installed by the menu the first time it starts. More games: their .uvp packages at the card's top. How it is built: README.md. pitrex-elf-*.zip: the symbols of this build, for reading a console over the WiFi. pitrex-system-*.zip and update.txt: the update a console downloads over the WiFi (everything but config/)."
+            --title "PiTrex card $GITHUB_REF_NAME" --notes "Unzip onto an empty FAT32 card: its contents at the card's top. Both boards, Pi Zero W and Pi Zero 2 W. WiFi: copy config/wifi.cfg.example to config/wifi.cfg with your network. Bad Apple and Phosphor come installed, in Multimedia. More games: their .uvp packages at the card's top. How it is built: README.md. pitrex-elf-*.zip: the symbols of this build, for reading a console over the WiFi. pitrex-system-*.zip and update.txt: the update a console downloads over the WiFi (everything but config/)."

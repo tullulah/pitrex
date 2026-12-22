@@ -49,6 +49,8 @@ card: bootstrap menu monitor programs emulators settings firmware
 	cp build/malban_vecx/zero2/*.img malban-settings/build/visettings.img $(CARD)/games/
 	python3 music/menu_tune.py $(CARD)/menu.ym
 	cp card/pitrexSample.raw $(CARD)/
+	# the packages in card/ come installed, as the menu installs them, and not as packages
+	python3 tools/preinstall.py $(CARD) card/*.uvp && rm -f $(CARD)/*.uvp
 	# the radio's stations as a file on the card, always (config/radio.cfg: edited there, no rebuild),
 	# the same list the radio is built with (radio/stations.cfg)
 	mkdir -p $(CARD)/config && cp radio/stations.cfg $(CARD)/config/radio.cfg

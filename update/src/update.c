@@ -65,8 +65,10 @@ static uint32_t s_len, s_max, s_last_us;
 static uint32_t s_written, s_files, s_files_total;
 static uint32_t s_frame;
 
+void uvm2_redraw_keep(int on);
 static void fail(const char *why)
 {
+    uvm2_redraw_keep(0);
     snprintf(s_error, sizeof s_error, "%s", why);
     netlog("update: %s", why);
     http_close();
@@ -188,6 +190,13 @@ static int parse_info(void)
 }
 
 /* ── checking it ── */
+/* THE SCREEN STAYS LIT while the download is checked and written (the first Zero flickered: it
+ * has one core, and a SHA-256 of 36 MB, or a file of 3 MB written, is many frames). With
+ * uvm2_redraw_keep on, the last picture is drawn again whenever uvm2_redraw_wait is called: the
+ * card's driver calls it between its transfers, and the checks here every KEEP_LIT bytes. */
+enum { KEEP_LIT = 16384 };
+void uvm2_redraw_keep(int on);
+void uvm2_redraw_wait(void);
 static uint32_t crc32(const uint8_t *p, uint32_t n)
 {
     static uint32_t table[256];
@@ -197,7 +206,12 @@ static uint32_t crc32(const uint8_t *p, uint32_t n)
         table[i] = c;
     }
     uint32_t c = 0xFFFFFFFFu;
-    while (n--) c = table[(c ^ *p++) & 0xFF] ^ (c >> 8);
+    while (n) {
+        uint32_t k = n < KEEP_LIT ? n : KEEP_LIT;
+        n -= k;
+        while (k--) c = table[(c ^ *p++) & 0xFF] ^ (c >> 8);
+        uvm2_redraw_wait();
+    }
     return ~c;
 }
 static int sha_matches(void)
@@ -206,7 +220,10 @@ static int sha_matches(void)
     uint8_t d[32];
     char hex[65];
     br_sha256_init(&c);
-    br_sha256_update(&c, s_buf, s_len);
+    for (uint32_t at = 0; at < s_len; at += KEEP_LIT) {
+        br_sha256_update(&c, s_buf + at, s_len - at < KEEP_LIT ? s_len - at : KEEP_LIT);
+        uvm2_redraw_wait();
+    }
     br_sha256_out(&c, d);
     for (int i = 0; i < 32; i++) snprintf(hex + 2 * i, 3, "%02x", d[i]);
     return strcmp(hex, s_info.sha) == 0;
@@ -399,7 +416,7 @@ int main(void)
             if (r == 2) {
                 netlog("update: %lu bytes", (unsigned long)s_len);
                 if (s_len != s_info.size) fail("THE SIZE IS WRONG");
-                else if (!sha_matches()) fail("THE SHA-256 IS WRONG");
+                else if (uvm2_redraw_keep(1), !sha_matches()) fail("THE SHA-256 IS WRONG");
                 else if (zip_check()) {
                     zip_t z; zip_find(&z);
                     s_next = z.cd; s_files = 0; s_written = 0;
@@ -415,6 +432,7 @@ int main(void)
                 /* the menu waiting in memory is the old one: this mark makes it ask for the power
                  * to be switched off and on (vmmenu/src/vmm_uvm2.c, update_pending) */
                 uvm2_sd_write("/update.pending", (const unsigned char *)s_info.version, (uint32_t)strlen(s_info.version));
+                uvm2_redraw_keep(0);
                 s_state = S_DONE;
             }
             break;
