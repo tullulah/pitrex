@@ -97,6 +97,24 @@ jobs:
           done
           if grep -qE " config/(wifi|bt)[^ ]*\.cfg\$" list.txt; then echo "a card's own settings got in"; exit 1; fi
           ls -l pitrex-card.zip
+      # THE SYSTEM UPDATE (issue #1): the card without config/ (the WiFi, the calibration, the
+      # radio list are the card's own), and update.txt, which says what it is. A console finds it at
+      # releases/latest/download/update.txt, which GitHub points at the last release that is NOT
+      # a prerelease: an RC is never offered as an update.
+      - name: The system update
+        run: |
+          sys="pitrex-system-${GITHUB_REF_NAME}.zip"
+          cp pitrex-card.zip "$sys"
+          zip -qd "$sys" 'config/*' || true
+          if unzip -l "$sys" | grep -qE ' config/'; then echo "config/ is still in the update"; exit 1; fi
+          unzip -l "$sys" | grep -qE ' piZero2/loader.pit$' || { echo "no menu in the update"; exit 1; }
+          {
+            echo "version=${GITHUB_REF_NAME}"
+            echo "file=${sys}"
+            echo "size=$(stat -c %s "$sys")"
+            echo "sha256=$(sha256sum "$sys" | cut -d' ' -f1)"
+          } > update.txt
+          cat update.txt
       - name: The release, with the zip
         env:
           GH_TOKEN: ${{ github.token }}
@@ -105,5 +123,5 @@ jobs:
           elf="pitrex-elf-${GITHUB_REF_NAME}.zip"
           mv pitrex-card.zip "$name"
           mv pitrex-elf.zip "$elf"
-          gh release create "$GITHUB_REF_NAME" "$name" "$elf" -R "$GITHUB_REPOSITORY" --verify-tag \
-            --title "PiTrex card $GITHUB_REF_NAME" --notes "Unzip onto an empty FAT32 card: its contents at the card's top. Both boards, Pi Zero W and Pi Zero 2 W. WiFi: copy config/wifi.cfg.example to config/wifi.cfg with your network. Bad Apple and Phosphor come in Multimedia, installed by the menu the first time it starts. More games: their .uvp packages at the card's top. How it is built: README.md. pitrex-elf-*.zip: the symbols of this build, for reading a console over the WiFi."
+          gh release create "$GITHUB_REF_NAME" "$name" "$elf" "pitrex-system-${GITHUB_REF_NAME}.zip" update.txt -R "$GITHUB_REPOSITORY" --verify-tag \
+            --title "PiTrex card $GITHUB_REF_NAME" --notes "Unzip onto an empty FAT32 card: its contents at the card's top. Both boards, Pi Zero W and Pi Zero 2 W. WiFi: copy config/wifi.cfg.example to config/wifi.cfg with your network. Bad Apple and Phosphor come in Multimedia, installed by the menu the first time it starts. More games: their .uvp packages at the card's top. How it is built: README.md. pitrex-elf-*.zip: the symbols of this build, for reading a console over the WiFi. pitrex-system-*.zip and update.txt: the update a console downloads over the WiFi (everything but config/)."
