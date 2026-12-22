@@ -28,7 +28,7 @@ enum { PACE_AHEAD_E = 1000 };
 enum { PACE_READ_E = 4 };
 
 /* what happened, to be read afterwards */
-struct pace { uint32_t e, write_min, write_max, write_pair, writes, slipped, dropped, late_max, e_q8; } pace;
+struct pace { uint32_t e, write_min, write_max, write_pair, writes, slipped, dropped, late_max, e_q8, lead, window; } pace;
 static uint32_t pace_due, pace_part;      /* (and the 256ths of a cycle still owed to it) */
 
 /* (event counter 0, which counts cycles too: his library zeroes the cycle counter itself) */
@@ -68,6 +68,39 @@ static void pace_measure_e(uint32_t nominal)
     pace.e = (pace.e_q8 + 128) >> 8;
 }
 
+/* HOW LONG BEFORE ITS EDGE A WRITE IS STARTED. A write ends on the first edge of E after its
+ * fixed part, and that part is not always as long: the shortest one measured, plus half an E, left
+ * the slower ones missing their edge on the Zero 2 (9 % of the writes an E late, the BIOS's text
+ * shaking; 2026-12-22, Vectorblade). So it is tried: a write aimed at an edge from each lead,
+ * from the shortest write to an E more, many times each, and the lead is the middle of the leads
+ * that ALL landed on their edge. */
+static void pace_measure_lead(void)
+{
+    enum { IER = 0xD00E, STEPS = 32, TRIES = 32, AHEAD_E = 8 };
+    int first = -1, best_first = 0, best_n = 0;
+    for (int k = 0; k <= STEPS; k++) {
+        const uint32_t lead = pace.write_min + (uint32_t)k * pace.e / STEPS;
+        int all = 1;
+        for (int i = 0; i < TRIES && all; i++) {
+            vectrexwrite(IER, 0);                                 /* an edge... */
+            const uint32_t due = pace_now() + AHEAD_E * pace.e;   /* ...and the one aimed at */
+            while ((int32_t)(pace_now() - (due - lead)) < 0) ;
+            vectrexwrite(IER, 0);
+            const int32_t off = (int32_t)(pace_now() - due);
+            all = off > -(int32_t)pace.e / 2 && off < (int32_t)pace.e / 2;
+        }
+        if (all && first < 0) first = k;
+        if ((!all || k == STEPS) && first >= 0) {
+            const int n = (all ? k + 1 : k) - first;
+            if (n > best_n) { best_n = n; best_first = first; }
+            first = -1;
+        }
+    }
+    pace.window = (uint32_t)best_n * pace.e / STEPS;
+    pace.lead = best_n ? pace.write_min + (uint32_t)(2 * best_first + best_n - 1) * pace.e / (2 * STEPS)
+                       : pace.write_min + pace.e / 2;
+}
+
 static void pace_measure(void)
 {
     /* interrupt enable with bit 7 at 0 and no other: a write that changes nothing */
@@ -92,6 +125,7 @@ static void pace_measure(void)
         if (took < pace.write_min) pace.write_min = took;
         if (took > pace.write_max) pace.write_max = took;
     }
+    pace_measure_lead();
     pace_due = pace_now();
 }
 
@@ -121,15 +155,37 @@ static inline void pace_sync(void) { if (pace.e) pace_wait(0); }
 static inline void pace_wait_read(unsigned reg)
 {
     enum { IFR = 13 };
-    if (pace.e) pace_wait(reg == IFR ? pace.write_min + pace.e / 2 - PACE_READ_E * pace.e : 0);
+    if (pace.e) pace_wait(reg == IFR ? pace.lead - PACE_READ_E * pace.e : 0);
 }
 /* Ask for a write so that it ends on the edge of `due`: half an E from missing it either way.
  * `more`: the writes of the same instruction that come after this one. */
+/* (pace_extra: cycles more, set over the WiFi while it runs, to find the start that lands) */
+volatile uint32_t pace_extra;
 static inline void pace_wait_write(uint32_t more)
 {
-    pace_wait(pace.write_min + pace.e / 2 + more * pace.e);
+    pace_wait(pace.lead + pace_extra + more * pace.e);
 }
-/* A write has just ended: now is an edge of E. Whole E's late stay to be made up. */
+/* WHAT WAS WRITTEN, to be read over the WiFi (wifimem.py, then a PEEK of pace_log): nothing
+ * until pace_cap.arm is set, then every write to the console's VIA, one after the other, until
+ * the log is full. Each: the board's cycle counter when it ended, the register, the value. A still
+ * screen redraws the same writes each frame: frames that differ are what shakes. */
+enum { PACE_LOG_N = 1 << 16 };
+struct pace_cap { volatile uint32_t arm, n; } pace_cap;
+/* [0] when it ended, [1] register | value << 8, [2] when it started, [3] when it was due to end */
+uint32_t pace_log[PACE_LOG_N][4];
+static inline void pace_record(uint32_t address, uint32_t data, uint32_t started)
+{
+    if (!pace_cap.arm || pace_cap.n >= PACE_LOG_N) return;
+    pace_log[pace_cap.n][0] = pace_now();
+    pace_log[pace_cap.n][1] = (address & 15) | (data & 0xFF) << 8;
+    pace_log[pace_cap.n][2] = started;
+    pace_log[pace_cap.n][3] = pace_due;
+    pace_cap.n++;
+}
+/* A write has just ended: now is an edge of E. An E late is NOT made up: making it up shortens
+ * what comes next, and a short wait breaks the picture where a long one only moves it. The BIOS's
+ * text zeroes the Y sample-and-hold for 5 E before each row; a write 2 E late, made up on the
+ * next, left it 3, and the row came out slanting (2026-12-22, Vectorblade, 1 row in 1500). */
 static inline void pace_edge(void)
 {
     const uint32_t now = pace_now(), half = pace.e / 2;
@@ -137,6 +193,6 @@ static inline void pace_edge(void)
     while (late >= (int32_t)pace.e && whole < PACE_MAX_LATE_E) { late -= (int32_t)pace.e; whole++; }
     pace.writes++;
     if (whole) pace.slipped++;
-    pace_due = now - (uint32_t)whole * pace.e;
+    pace_due = now;
 }
 #endif
