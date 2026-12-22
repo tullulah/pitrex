@@ -15,7 +15,7 @@ CARD      := build/card
 BOARDS    := zero1 zero2
 ZERO1     := build_pitrex1
 ZERO2     := build_pitrex
-PROGRAMS  := radio podcasts calibra
+PROGRAMS  := radio podcasts calibra update
 # the ones that need the monitor's client put in (the others link it themselves)
 GUESTS    := calibra
 # his rules: the compiler from the PATH, and no copying to his card or down his serial cable

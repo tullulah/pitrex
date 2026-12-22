@@ -104,8 +104,9 @@ jobs:
       - name: The system update
         run: |
           sys="pitrex-system-${GITHUB_REF_NAME}.zip"
-          cp pitrex-card.zip "$sys"
-          zip -qd "$sys" 'config/*' || true
+          # STORED (zip -0): the console's update program has no inflater
+          rm -rf sys && mkdir sys && unzip -q pitrex-card.zip -d sys && rm -rf sys/config
+          (cd sys && zip -0 -qrX "../$sys" .)
           if unzip -l "$sys" | grep -qE ' config/'; then echo "config/ is still in the update"; exit 1; fi
           unzip -l "$sys" | grep -qE ' piZero2/loader.pit$' || { echo "no menu in the update"; exit 1; }
           {
